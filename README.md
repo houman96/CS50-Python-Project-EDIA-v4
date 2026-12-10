@@ -13,6 +13,10 @@ The expansion maps 433 A–Z entries from the *BSAVA Small Animal Formulary*, 11
 
 The original emergency data and source links are included. Formulary guidance also covers prescribing, stewardship, dosing units, handling, fluids, and the specialized protocol appendices. The publication link identifies the edition. Printed page references are for use with your copy. EDIA is educational and awaits independent veterinary review. Verify clinical use against current guidance, the relevant product label, and approved local protocols.
 
+## Open personal notes on the site
+
+Open [Personal formulary notes](https://houman96.github.io/CS50-Python-Project-EDIA-v4/#personal-notes) and choose your EDIA v4 personal HTML file. Then expand a matching medication result to see the extracted dosing, contraindications and interactions. The site reads the file as text in browser memory. Use **Clear personal notes** to remove the notes from the current page.
+
 ## Files and builds
 
 `entries.tsv` is the original emergency dataset. `bsava-selected.tsv` adds the condition-specific book entries. `formulary-catalog.json` holds the species-specific catalog facts and printed page ranges. `formulary-guidance.json` holds summaries of the guidance and appendices. `sources.json` lists the original emergency sources.

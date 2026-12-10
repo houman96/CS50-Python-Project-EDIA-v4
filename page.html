@@ -100,6 +100,10 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 .extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
 .paging { margin-top:.72rem; }
 .filter-note { margin-top:.55rem; color:var(--sub); font-size:.88rem; }
+.notes-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.53rem; }
+.notes-controls input { max-width:100%; min-width:0; color:var(--ink); font-size:.88rem; }
+.notes-controls input::file-selector-button { margin-right:.6rem; padding:.53rem .81rem; border:1px solid var(--line); border-radius:7px; color:var(--green); background:var(--white); font:inherit; font-weight:690; cursor:pointer; }
+.notes-controls input::file-selector-button:hover { background:#e9f2e9; }
 .empty { padding:1.6rem; text-align:center; }
 .empty strong { display:block; }
 .empty p { margin-top:.25rem; color:var(--sub); }
@@ -153,6 +157,15 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
       <p class="filter-note" id="topic-note" hidden>These matches include mentions in warnings or other context. Check the species-specific indication.</p>
     </div>
   </section>
+  <details class="source-panel" id="personal-notes" hidden>
+    <summary>Open personal formulary notes</summary>
+    <p>Choose the EDIA v4 personal HTML file to show its dosing, contraindications, and interactions in this lookup. The file stays in this browser.</p>
+    <div class="notes-controls">
+      <input id="notes-file" type="file" accept=".html,text/html" aria-label="EDIA v4 personal HTML file">
+      <button id="clear-notes" type="button" class="secondary" hidden>Clear personal notes</button>
+    </div>
+    <p id="notes-status" role="status" hidden></p>
+  </details>
   <section class="results" aria-labelledby="results-title">
     <div class="results-top"><h2 id="results-title">References</h2><p id="status" role="status" aria-atomic="true"></p></div>
     <div class="result-panel">
@@ -215,6 +228,13 @@ const more = $('#show-more');
 const buttons = [...document.querySelectorAll('.species')];
 const template = $('#entry-template');
 const PAGE_SIZE = 30;
+const catalogByKey = new Map(entries.filter(entry => entry.noteKey).map(entry => [entry.noteKey, entry]));
+const catalogByDrug = new Map(entries.filter(entry => entry.noteKey).map(entry => [entry.species + '|' + drugName(entry), entry.noteKey]));
+const notePanel = $('#personal-notes');
+const notesFile = $('#notes-file');
+const notesStatus = $('#notes-status');
+let activeNotes = privateNotes;
+let noteLoad = 0;
 let species = '';
 let speciesEntries = [];
 let matches = [];
@@ -329,6 +349,77 @@ function appendPrivateNotes(container, notes, selectedSpecies) {
   container.append(disclosure);
 }
 
+function addEntryNotes(container, key, selectedSpecies) {
+  const previous = container.querySelector(':scope > .extract');
+  if (previous) previous.remove();
+  if (key && activeNotes?.[key]) appendPrivateNotes(container, activeNotes[key], selectedSpecies);
+}
+
+function importPersonalNotes(html) {
+  // Read only the exported JSON block. The HTML never becomes a document.
+  const marker = '<script type="application/json" id="entry-data">';
+  const start = html.indexOf(marker);
+  const end = html.indexOf('</' + 'script>', start + marker.length);
+  if (start < 0 || end < 0) throw new Error('Missing EDIA data');
+  const {privateNotes: notes} = JSON.parse(html.slice(start + marker.length, end));
+  if (!notes || Object.keys(notes).length !== catalogByKey.size) throw new Error('Missing personal notes');
+  for (const [key, catalogEntry] of catalogByKey) {
+    const entry = notes[key];
+    if (!Object.hasOwn(notes, key) || !entry || entry.drug !== catalogEntry.drug ||
+        entry.page !== catalogEntry.page || entry.end !== catalogEntry.end ||
+        !entry.sections || Array.isArray(entry.sections) ||
+        typeof entry.sections !== 'object' ||
+        Object.values(entry.sections).some(value => typeof value !== 'string') ||
+        !Array.isArray(entry.doseSections) ||
+        entry.doseSections.some(block => !block || typeof block.heading !== 'string' ||
+          typeof block.text !== 'string' || !Array.isArray(block.species) ||
+          block.species.some(name => name !== 'Dog' && name !== 'Cat'))) {
+      throw new Error('Notes do not match this catalog');
+    }
+  }
+  return notes;
+}
+
+function updatePersonalNotes(notes, message) {
+  activeNotes = notes;
+  for (const row of results.querySelectorAll('.entry[data-note-key]')) {
+    addEntryNotes(row.querySelector('.entry-body'), row.dataset.noteKey, species);
+  }
+  $('#clear-notes').hidden = !activeNotes;
+  notesStatus.textContent = message;
+  notesStatus.hidden = false;
+}
+
+if (!privateNotes) {
+  notePanel.hidden = false;
+  const openNotesFromLink = () => {
+    if (location.hash === '#personal-notes') notePanel.open = true;
+  };
+  openNotesFromLink();
+  window.addEventListener('hashchange', openNotesFromLink);
+  notesFile.addEventListener('change', async () => {
+    const file = notesFile.files[0];
+    if (!file) return;
+    notesFile.value = '';
+    const generation = ++noteLoad;
+    notesStatus.textContent = 'Reading the personal edition…';
+    notesStatus.hidden = false;
+    try {
+      const notes = importPersonalNotes(await file.text());
+      if (generation === noteLoad) {
+        updatePersonalNotes(notes, `Personal notes opened for ${catalogByKey.size} book entries. Expand a result to read them.`);
+      }
+    } catch {
+      if (generation === noteLoad) notesStatus.textContent = 'Choose the EDIA Veterinary v4 BSAVA personal HTML file.';
+    }
+  });
+  $('#clear-notes').addEventListener('click', () => {
+    noteLoad += 1;
+    updatePersonalNotes(null, 'Personal notes cleared.');
+    notesFile.focus();
+  });
+}
+
 function renderEntry(entry) {
   const fragment = template.content.cloneNode(true);
   fragment.querySelector('.drug').textContent = entry.drug;
@@ -357,8 +448,10 @@ function renderEntry(entry) {
   const links = fragment.querySelector('.source-links');
   for (const key of entry.sources) links.append(sourceItem(key, false));
   fragment.querySelector('.source-section').textContent = entry.section;
-  if (entry.noteKey && privateNotes?.[entry.noteKey]) {
-    appendPrivateNotes(fragment.querySelector('.entry-body'), privateNotes[entry.noteKey], entry.species);
+  const noteKey = entry.noteKey || catalogByDrug.get(entry.species + '|' + drugName(entry));
+  if (noteKey) {
+    fragment.querySelector('.entry').dataset.noteKey = noteKey;
+    addEntryNotes(fragment.querySelector('.entry-body'), noteKey, entry.species);
   }
   return fragment;
 }
