@@ -126,6 +126,21 @@ def load_book_sections(path, catalog):
                 raise ValueError(f"BSAVA section page is outside its monograph: {key}")
             if not item["text"].strip():
                 raise ValueError(f"Empty BSAVA section: {key}")
+            lines = item["text"].splitlines()
+            parent_item = False
+            for line in lines:
+                if line.startswith("■ "):
+                    if not parent_item:
+                        raise ValueError(f"BSAVA subitem needs a parent bullet: {key}")
+                else:
+                    parent_item = line.startswith("• ")
+            if "table" in item:
+                table = item["table"]
+                rows = table["rows"]
+                if (not 1 <= table["afterParagraph"] <= len(lines)
+                        or len(rows) < 2
+                        or any(len(row) != 2 or not all(row) for row in rows)):
+                    raise ValueError(f"Invalid BSAVA dosing table: {key}")
         for block in entry["doses"]:
             if not set(block["species"]) <= SPECIES:
                 raise ValueError(f"Invalid species in BSAVA dosing: {key}")
@@ -163,7 +178,11 @@ def build(destination, private_notes_path=None):
     destination.write_text(template.replace(MARKER, data), encoding="utf-8")
     dose_count = sum(bool(entry["dose"]) for entry in entries)
     print(f"Built {len(entries)} condition references ({dose_count} dose summaries) and {len(catalog)} species catalog records.")
-    print(f"Included page-located BSAVA dosing for {sum(bool(entry['doses']) for entry in book_sections.values())} monographs.")
+    dose_monographs = sum(
+        any(block.get("title") != "Application" for block in entry["doses"])
+        for entry in book_sections.values()
+    )
+    print(f"Included page-located BSAVA dosing for {dose_monographs} monographs.")
 
 
 if __name__ == "__main__":

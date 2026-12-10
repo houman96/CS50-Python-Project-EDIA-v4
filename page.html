@@ -83,22 +83,33 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 .entry[open] .chevron { transform:rotate(225deg); }
 .entry-body { padding:1rem 1.05rem 1.25rem; background:#f8fbf8; }
 .entry-body h3 { font-size:1.02rem; margin-bottom:.4rem; }
-.entry-body p { max-width:83ch; margin-top:.53rem; }
+.entry-body p { max-width:83ch; margin-top:.65rem; }
 .regimen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:.7rem .8rem; background:#e9f2e9; border:1px solid #d5e5d7; border-radius:8px; margin:.6rem 0 .76rem; }
 .regimen dt { color:#355849; font-weight:730; font-size:.85rem; }
 .regimen dd { margin:.18rem 0 0; overflow-wrap:anywhere; }
 .source-links { list-style:none; padding:0; margin:.75rem 0 0; }
 .source-links li + li { margin-top:.3rem; }
 .source-section { font-size:.86rem; color:var(--sub); }
-.metadata { margin:.65rem 0 0; display:grid; gap:.3rem; }
+.metadata { margin:.8rem 0 0; display:grid; gap:.42rem; }
 .metadata div { display:flex; flex-wrap:wrap; gap:.23rem .55rem; }
 .metadata dt { font-weight:720; }
 .metadata dd { margin:0; color:var(--sub); }
 .extract,.book-extract { margin:.9rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; }
 .extract summary,.book-extract summary { display:list-item; padding:.15rem; min-height:0; font-weight:680; }
-.extract dt,.book-extract dt { margin-top:.75rem; font-weight:710; }
-.extract dd,.book-extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
-.book-page { display:block; margin-top:.27rem; color:var(--sub); font-size:.84rem; }
+.extract dt,.book-extract dt { font-weight:710; }
+.extract dt { margin-top:.75rem; }
+.extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+.book-extract dl { margin:.9rem 0 .35rem; }
+.book-extract dl > div + div { border-top:1px solid var(--line); margin-top:.95rem; padding-top:.85rem; }
+.book-extract dd { max-width:80ch; margin:.4rem 0 0; line-height:1.55; overflow-wrap:anywhere; }
+.book-extract dd > * { margin:0; }
+.book-extract dd > * + * { margin-top:.65rem; }
+.book-extract dd ul { padding-inline-start:1.3rem; }
+.book-extract dd li + li,.book-extract dd li > ul { margin-top:.4rem; }
+.book-extract table { border-collapse:collapse; text-align:start; font-variant-numeric:tabular-nums; }
+.book-extract th,.book-extract td { text-align:start; border:1px solid var(--line); padding:.3rem .6rem; }
+.book-extract th { background:#e9f2e9; }
+.book-page { display:block; color:var(--sub); font-size:.84rem; }
 .paging { margin-top:.72rem; }
 .filter-note { margin-top:.55rem; color:var(--sub); font-size:.88rem; }
 .empty { padding:1.6rem; text-align:center; }
@@ -331,18 +342,56 @@ function appendPrivateNotes(container, notes, selectedSpecies) {
   container.append(disclosure);
 }
 
+function bookDoseTable(rows) {
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  for (const label of rows[0]) {
+    const column = document.createElement('th');
+    column.scope = 'col';
+    column.textContent = label;
+    header.append(column);
+  }
+  const body = table.createTBody();
+  for (const values of rows.slice(1)) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  return table;
+}
+
+function appendBookText(body, {text, table}) {
+  let list;
+  let sublist;
+  text.split('\n').forEach((line, index) => {
+    if (line.startsWith('• ')) {
+      if (!list) list = body.appendChild(document.createElement('ul'));
+      list.appendChild(document.createElement('li')).textContent = line.slice(2);
+      sublist = null;
+    } else if (line.startsWith('■ ')) {
+      if (!sublist) sublist = list.lastElementChild.appendChild(document.createElement('ul'));
+      sublist.appendChild(document.createElement('li')).textContent = line.slice(2);
+    } else {
+      body.appendChild(document.createElement('p')).textContent = line;
+      list = sublist = null;
+    }
+    if (table?.afterParagraph === index + 1) body.append(bookDoseTable(table.rows));
+  });
+}
+
 function addBookDefinition(list, title, section) {
+  const group = document.createElement('div');
   const term = document.createElement('dt');
   const body = document.createElement('dd');
   const locator = document.createElement('small');
   term.textContent = title;
-  body.textContent = section.text.replace(/ [•■] /g, '\n• ');
+  appendBookText(body, section);
   locator.className = 'book-page';
   const pages = section.firstPage === section.lastPage ? `p. ${section.firstPage}`
     : `pp. ${section.firstPage}–${section.lastPage}`;
   locator.textContent = `BSAVA 11th edition, ${pages}`;
   body.append(locator);
-  list.append(term, body);
+  group.append(term, body);
+  list.append(group);
 }
 
 function appendBookSections(container, section, selectedSpecies, opened) {
@@ -350,14 +399,15 @@ function appendBookSections(container, section, selectedSpecies, opened) {
   disclosure.className = 'book-extract';
   disclosure.open = opened;
   const summary = document.createElement('summary');
-  summary.textContent = 'BSAVA dosing, contraindications and interactions';
+  const subject = section.doses.some(block => block.title === 'Application') ? 'application' : 'dosing';
+  summary.textContent = `BSAVA ${subject}, contraindications and interactions`;
   const context = document.createElement('p');
   context.className = 'source-section';
   context.textContent = 'BSAVA Small Animal Formulary, 11th edition, Part A. Text © BSAVA 2023. This monograph may cover several indications. Use the printed page to verify the formulation, species, and regimen.';
   const list = document.createElement('dl');
   const blocks = section.doses.filter(block => !block.species.length || block.species.includes(selectedSpecies));
   for (const block of blocks) {
-    addBookDefinition(list, block.heading ? `Dosing · ${block.heading}` : 'Dosing · General notes', block);
+    addBookDefinition(list, `${block.title || 'Dosing'} · ${block.heading || 'General notes'}`, block);
   }
   for (const caution of section.cautions) addBookDefinition(list, caution.title, caution);
   disclosure.append(summary, context, list);
