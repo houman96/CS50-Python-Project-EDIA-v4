@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Search and browse your own copy of the canine and feline BSAVA Small Animal Formulary on your device.">
+<meta name="theme-color" content="#18382f">
+<title>Formulary reader · EDIA Veterinary v4</title>
+<style>
+:root { color-scheme:light; --ink:#1a322a; --quiet:#4c655a; --pine:#18382f; --green:#245943; --pale:#eaf3ea; --page:#f5f7f3; --line:#d5e0d7; background:var(--page); color:var(--ink); font:16px/1.53 system-ui,sans-serif; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; }
+a { color:var(--green); text-underline-offset:.2em; }
+button,input,select { font:inherit; }
+button,label[for="file"] { cursor:pointer; }
+button:disabled { cursor:default; opacity:.5; }
+:focus-visible { outline:3px solid #3b805e; outline-offset:3px; }
+.wrap { max-width:1100px; width:calc(100% - 56px); margin-inline:auto; }
+.top { background:white; border-bottom:1px solid var(--line); }
+.top .wrap { display:flex; min-height:66px; justify-content:space-between; align-items:center; gap:1rem; }
+.brand { display:flex; align-items:center; gap:.68rem; font-weight:740; letter-spacing:-.03em; }
+.mark { display:grid; place-items:center; width:33px; height:33px; border-radius:9px; color:#f1faea; background:var(--pine); font:660 1.5rem/1 system-ui,sans-serif; }
+.brand small { color:var(--quiet); margin-left:.17rem; }
+.top a { font-size:.9rem; font-weight:670; text-decoration:none; }
+.top a:hover { text-decoration:underline; }
+main { padding-block:26px 52px; }
+h1,h2,h3,p { margin:0; }
+.hero { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr minmax(166px,auto); align-items:center; gap:1.75rem; overflow:hidden; padding:2.35rem 2.5rem; border-radius:17px; background:linear-gradient(116deg,#102a24,#214e3b); color:#f8fcf7; }
+.hero::after { position:absolute; z-index:-1; content:""; inset:-68% -18% -96% 52%; background:repeating-radial-gradient(ellipse at 63% 50%,transparent 0 25px,#b8e3b823 26px 27px); opacity:.62; transform:rotate(-18deg); pointer-events:none; }
+h1 { font:500 clamp(2.65rem,6vw,4.35rem)/1 Georgia,serif; letter-spacing:-.067em; }
+.hero p { margin-top:.7rem; color:#deebde; }
+.edition { display:grid; gap:.16rem; padding:.98rem 1.15rem; border:1px solid #d5efcc46; border-radius:12px; background:#142f27a0; }
+.edition strong { font:500 1.59rem/1.2 Georgia,serif; }
+.edition span { color:#d5e8d6; font-size:.85rem; }
+.file-card,.navigator,.viewer { padding:1rem; border:1px solid var(--line); border-radius:12px; background:white; }
+.file-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.75rem; margin-block:1rem 1.1rem; }
+.file-label { font-weight:720; overflow-wrap:anywhere; }
+.meta,.secondary-text { color:var(--quiet); font-size:.88rem; }
+.picker { position:relative; }
+.field-wrap:focus-within .primary { outline:3px solid #3b805e; outline-offset:3px; }
+#file { position:absolute; appearance:none; width:1px; height:1px; padding:0; opacity:0; overflow:hidden; }
+.primary,.button { display:inline-flex; justify-content:center; align-items:center; min-height:42px; padding:.5rem .76rem; border:1px solid #bccec0; border-radius:7px; color:var(--green); background:#fff; font-size:.91rem; font-weight:680; text-decoration:none; }
+.primary { border-color:var(--green); background:var(--green); color:white; }
+.primary:hover { background:#173f2d; color:white; }
+.button:hover { background:var(--pale); }
+.file-error { grid-column:1/-1; color:#882d22; overflow-wrap:anywhere; }
+.layout { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:start; gap:1rem; }
+.navigator h2,.viewer h2 { font-size:1.23rem; letter-spacing:-.037em; }
+.search-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem; margin-block:.85rem .55rem; }
+.search-form label { grid-column:1/-1; font-weight:680; font-size:.9rem; }
+.search-form input,.filters select,.page-form input { width:100%; min-width:0; min-height:42px; padding:.5rem .6rem; border:1px solid #bccec0; border-radius:7px; color:var(--ink); background:#fafcf9; }
+.filters { display:flex; align-items:center; gap:.55rem; }
+.filters label { flex:1; min-width:0; }
+.filters select { font-size:.9rem; }
+.switch { display:flex; gap:.3rem; padding:.3rem; margin:.75rem 0 0; border-radius:8px; background:#edf3ed; }
+.switch button { flex:1; border:1px solid transparent; border-radius:6px; min-height:36px; background:transparent; color:var(--green); font-size:.9rem; font-weight:650; }
+.switch button[aria-pressed="true"] { border-color:var(--line); background:white; }
+#list-status { margin-top:.65rem; min-height:1.38rem; }
+.result-list { list-style:none; max-height:610px; overflow:auto; margin:.4rem 0 0; padding:0; }
+.result-list li { border-top:1px solid #e0e8e0; }
+.result-list button { display:flex; justify-content:space-between; align-items:baseline; gap:.55rem; width:100%; min-height:40px; padding:.55rem .32rem; border:0; background:white; text-align:left; color:var(--ink); }
+.result-list button:hover,.result-list button[aria-current="location"] { background:#edf5ed; }
+.result-list button:focus-visible { outline-offset:-3px; }
+.result-list .result-title { font-weight:640; overflow-wrap:anywhere; }
+.result-list .result-page { flex:none; color:var(--quiet); font-size:.82rem; }
+.viewer { min-width:0; scroll-margin-top:1rem; }
+.viewer-head { display:flex; align-items:baseline; justify-content:space-between; gap:.55rem; }
+.page-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.46rem; margin:.75rem 0; }
+.page-form { display:flex; gap:.34rem; align-items:center; }
+.page-form label { color:var(--quiet); font-size:.84rem; white-space:nowrap; }
+.page-form input { width:5.2rem; }
+.page-surface { display:grid; min-height:250px; place-items:center; padding:.65rem; border:1px solid var(--line); border-radius:8px; background:#e9efe9; }
+canvas { display:block; width:100%; height:auto; max-width:516px; background:white; box-shadow:0 2px 6px #193c2624; }
+.page-surface.is-zoomed { display:block; overflow:auto; }
+.page-surface.is-zoomed canvas { width:var(--zoom); max-width:none; }
+.reader-links { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.5rem; margin-top:.65rem; font-size:.87rem; }
+.reader-links select { margin-left:.3rem; padding:.25rem .4rem; border:1px solid #bccec0; border-radius:6px; background:#fafcf9; color:var(--ink); }
+.notice { color:#72501f; background:#fbf4e3; border:1px solid #e8dcc0; border-radius:10px; padding:.72rem .85rem; margin:.7rem 0 1rem; font-size:.9rem; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:780px) { .wrap { width:calc(100% - 34px); } .hero { padding:1.5rem; } .layout { grid-template-columns:1fr; } .result-list { max-height:300px; } }
+@media (max-width:450px) { main { padding-top:16px; } .top .wrap { min-height:57px; } .top a,.brand { font-size:.84rem; } .hero { grid-template-columns:1fr; gap:.9rem; } .edition { justify-self:start; } .file-card { grid-template-columns:1fr; } .page-toolbar { gap:.36rem; } .page-toolbar .button { padding-inline:.52rem; } .file-card,.navigator,.viewer { padding:.76rem; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">+</span><span>EDIA Veterinary <small>v4</small></span></div><a href="emergency.html" data-emergency-link>Emergency lookup</a></div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div><h1 id="page-title">Formulary reader</h1><p>Browse the canine and feline monographs, protocols, and indexes in your BSAVA PDF.</p></div>
+    <div class="edition"><strong>11th edition</strong><span>Part A · Canine and Feline</span></div>
+  </section>
+  <section class="file-card" aria-label="Source PDF">
+    <div><p class="file-label" id="file-name">Open your BSAVA Formulary PDF</p><p class="meta" id="file-status" role="status">The file is read on this device.</p></div>
+    <div class="picker field-wrap"><input type="file" id="file" accept="application/pdf,.pdf"><label class="primary" for="file" id="file-button">Choose PDF</label></div>
+    <p class="file-error" id="file-error" role="alert" hidden></p>
+  </section>
+  <p class="notice"><strong>Use the full monograph.</strong> Check the species, indication, formulation, and cautions on the source page. Confirm clinical use against current guidance.</p>
+  <div class="layout" id="library" hidden>
+    <section class="navigator" aria-labelledby="nav-title">
+      <h2 id="nav-title">Find in the book</h2>
+      <div class="switch" role="group" aria-label="Search method">
+        <button type="button" data-mode="contents" aria-pressed="true">Contents</button>
+        <button type="button" data-mode="text" aria-pressed="false">Full text</button>
+      </div>
+      <form class="search-form" id="search-form">
+        <label id="search-label" for="query">Drug or section title</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. furosemide">
+        <button id="search-button" class="primary" type="submit" hidden>Search</button>
+      </form>
+      <div class="filters" id="filters">
+        <label><span class="sr-only">Book section</span><select id="section"><option value="all">All sections</option><option value="monographs">Drug monographs</option><option value="guidance">Front matter and guidance</option><option value="appendices">Appendices and protocols</option><option value="indexes">Indexes and back matter</option></select></label>
+      </div>
+      <p class="secondary-text" id="list-status" role="status"></p>
+      <ul class="result-list" id="result-list" aria-label="Search results"></ul>
+    </section>
+    <section class="viewer" id="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-head"><h2 id="viewer-title">Source page</h2><p class="secondary-text" id="page-label" aria-live="polite"></p></div>
+      <div class="page-toolbar">
+        <button class="button" type="button" id="previous">Previous</button>
+        <button class="button" type="button" id="next">Next</button>
+        <form class="page-form" id="page-form"><label for="page-number">PDF page</label><input id="page-number" type="number" min="1" inputmode="numeric" required><button class="button" type="submit">Go</button></form>
+      </div>
+      <div class="page-surface"><p id="render-status" role="status"></p><canvas id="page-canvas" role="img" hidden></canvas></div>
+      <div class="reader-links"><a id="open-pdf" target="_blank" rel="noopener">Open in PDF reader</a><label class="secondary-text">Zoom <select id="zoom"><option value="100">Fit width</option><option value="150">150%</option><option value="200">200%</option></select></label></div>
+    </section>
+  </div>
+  <noscript><p class="notice">Enable JavaScript to read your PDF in the browser.</p></noscript>
+</main>
+<script type="application/octet-stream" id="pdfjs-code">@@PDFJS@@</script>
+<script type="application/octet-stream" id="pdfjs-worker">@@PDFWORKER@@</script>
+<script>
+@@READER@@
+</script>
+</body>
+</html>

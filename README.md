@@ -1,21 +1,19 @@
 # EDIA Veterinary v4
 
-EDIA Veterinary is a species-first emergency medication reference for dogs and cats. It extends the idea behind [EDIA v3](https://github.com/houman96/CS50-Python-Project-EDIA-v3) into a separate educational project using veterinary sources.
+EDIA Veterinary includes a browser reader for the BSAVA *Small Animal Formulary*, 11th edition, Part A (Canine and Feline), and a separate species-first emergency lookup. [Open EDIA Veterinary v4](https://houman96.github.io/CS50-Python-Project-EDIA-v4/) or [open the emergency lookup directly](https://houman96.github.io/CS50-Python-Project-EDIA-v4/emergency.html).
 
-## Use the app
+## Formulary reader
 
-[Open EDIA Veterinary v4](https://houman96.github.io/CS50-Python-Project-EDIA-v4/) on GitHub Pages.
+Open `docs/index.html` and choose your copy of the 484-page Part A PDF. The reader uses the PDF's 496 bookmarks, including 433 drug monographs. Browse by title or search the text of all pages. Open results in the page preview or your PDF reader. Page navigation distinguishes the book's printed number from the physical PDF page.
 
-Open `docs/index.html` in a browser. Choose **Dog** or **Cat**, then filter by **Drug**, **Condition**, or both. Expand a result to see its context and source. **Source dose** displays a regimen from the cited setting. **Protocol link** identifies an option whose regimen should be read in its full protocol. Changing species clears the previous filters and the open results.
+The reader processes the selected PDF in browser memory. The hosted app and repository contain the reader code and its PDF.js dependency. Tables, dose text, and warnings are shown together on the source page. Confirm the species, indication, formulation, and cautions in the full monograph and check current clinical guidance before use.
 
-The app works offline. Opening the linked references requires internet access. This prototype awaits independent veterinary review. Use the complete source and an approved local protocol for patient care.
+## Emergency lookup
 
-## Dataset
+Open `docs/emergency.html`. Choose **Dog** or **Cat**, then filter by **Drug**, **Condition**, or both. Expand a result to see its context and source. **Source dose** displays a regimen from the cited setting. **Protocol link** points to the applicable source. Switching species resets both filters and closes open results.
 
-`entries.tsv` records the intended species, condition, drug or treatment, source key and placement, optional dose/route/timing, clinical context and precautions. The build expands explicitly shared rows into separate species-specific records. `sources.json` records the source organization, title, year when available and URL. The references were compiled on December 10, 2026.
+The emergency lookup is an educational prototype pending independent veterinary review. `entries.tsv` records species, condition, treatment, source key and placement, optional dose/route/timing, clinical context and precautions. `sources.json` records the source organization, title, year when available and URL. The emergency references were compiled on December 10, 2026.
 
-Coverage includes veterinary CPR, seizure emergencies, initial fluid resuscitation, symptomatic hypoglycemia, acute heart failure, selected toxicoses, diabetic ketoacidosis and feline urethral obstruction. Protocol links are used when dose, route or sequence is context-dependent. This first release is scoped to an educational lookup with source links.
+## Build and host
 
-## Rebuild and host
-
-Run `python3 build.py` from this folder. Python's standard library validates the dataset and embeds it into `docs/index.html`. For GitHub Pages, use `main` and `/docs` as the publishing source. No package installation, backend, accounts or credentials are required by the app.
+Run `python3 build_formulary.py` and `python3 build.py` from this folder. Both use the Python standard library. The generated `docs/index.html` includes the vendored PDF.js code and runs offline. The PDF.js version and Apache 2.0 license are in `vendor/pdfjs/`. GitHub Pages serves `main` from `/docs`.

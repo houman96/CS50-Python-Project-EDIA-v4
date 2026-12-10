@@ -70,7 +70,7 @@ def build():
         raise ValueError("Expected one data marker in page.html")
     data = json.dumps({"entries": entries, "sources": sources, "compiledOn": COMPILED_ON}, ensure_ascii=False)
     data = data.replace("<", "\\u003c")
-    destination = ROOT / "docs" / "index.html"
+    destination = ROOT / "docs" / "emergency.html"
     destination.parent.mkdir(exist_ok=True)
     destination.write_text(template.replace(MARKER, data), encoding="utf-8")
     (destination.parent / ".nojekyll").touch()

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A species-first educational reference for emergency medications in dogs and cats.">
+<meta name="theme-color" content="#18382f">
+<title>EDIA Veterinary v4 — Emergency medication reference</title>
+<style>
+:root { color-scheme: light; --ink:#1b352d; --sub:#4c645a; --green:#245943; --pine:#18382f; --light:#ebf3eb; --page:#f5f7f3; --white:#fff; --line:#d5e0d7; --amber:#72501f; --sand:#fbf4e3; font: 16px/1.53 system-ui, sans-serif; color:var(--ink); background:var(--page); }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; }
+a { color:var(--green); text-underline-offset:.2em; }
+a:hover { color:#102e22; }
+button,select { font:inherit; }
+button { cursor:pointer; }
+button:disabled { cursor:default; }
+:focus-visible { outline:3px solid #3b805e; outline-offset:3px; }
+.wrap { max-width:1100px; width:calc(100% - 64px); margin-inline:auto; }
+.skip { position:absolute; z-index:5; left:1rem; top:1rem; padding:.75rem; background:var(--white); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+.top { background:var(--white); border-bottom:1px solid var(--line); }
+.top .wrap { display:flex; min-height:67px; justify-content:space-between; align-items:center; gap:1rem; }
+.brand { display:flex; gap:.68rem; align-items:center; font-size:1.04rem; letter-spacing:-.03em; font-weight:740; }
+.brand-mark { display:grid; place-items:center; width:33px; height:33px; border-radius:9px; color:#f1faea; background:var(--pine); font:660 1.5rem/1 system-ui,sans-serif; }
+.brand span:last-child { color:var(--sub); margin-left:.2rem; font-size:.78rem; font-weight:680; }
+nav { display:flex; gap:1.4rem; }
+nav a { font-size:.9rem; font-weight:650; text-decoration:none; }
+nav a:hover { text-decoration:underline; }
+main { padding-block:28px 56px; }
+.hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr); gap:1.5rem; align-items:center; overflow:hidden; padding:2.5rem 2.75rem; border-radius:18px; background:linear-gradient(116deg,#102a24,#214e3b); color:#f8fcf7; }
+.hero::after { position:absolute; z-index:-1; content:""; inset:-70% -14% -95% 47%; background:repeating-radial-gradient(ellipse at 63% 50%,transparent 0 25px,#b8e3b823 26px 27px); opacity:.62; transform:rotate(-18deg); pointer-events:none; }
+h1,h2,h3,p { margin:0; }
+h1 { max-width:18ch; font:500 clamp(2.55rem,5.25vw,4.35rem)/1.01 Georgia,serif; letter-spacing:-.063em; }
+.hero p { margin-top:.85rem; max-width:44ch; color:#dbecdd; line-height:1.55; }
+.hero-stats { justify-self:end; display:grid; grid-template-columns:repeat(2,minmax(80px,1fr)); gap:1.25rem; width:min(263px,100%); padding:1.25rem 1.35rem; border:1px solid #c5e0b84c; border-radius:12px; background:#142f27b8; }
+.hero-stats div { display:flex; flex-direction:column-reverse; gap:3px; }
+.hero-stats dt { font-size:.82rem; color:#d5e8d6; }
+.hero-stats dd { margin:0; font:500 2.18rem/1.05 Georgia,serif; letter-spacing:-.035em; }
+.notice { display:flex; gap:.7rem; align-items:flex-start; margin-block:13px 31px; padding:.7rem .95rem; border:1px solid #e8dcc0; border-radius:9px; color:var(--amber); background:var(--sand); font-size:.91rem; }
+.notice span { flex:0 0 1.25rem; display:grid; place-items:center; height:1.25rem; margin-top:.09rem; border:1px solid #997648; border-radius:50%; font-weight:760; font-size:.8rem; }
+.lookup { scroll-margin-top:1rem; }
+.lookup-title { font-size:1.58rem; letter-spacing:-.04em; margin-bottom:.72rem; }
+.selector-panel { border:1px solid var(--line); border-radius:14px; padding:1.22rem; background:var(--white); }
+fieldset { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; margin:0; padding:0; border:0; min-width:0; }
+legend { padding:0; margin-bottom:.47rem; font-weight:700; font-size:.93rem; }
+.species { min-width:0; display:flex; justify-content:space-between; align-items:center; gap:.35rem; min-height:52px; border:1px solid var(--line); border-radius:9px; background:#f7faf6; padding:.66rem .8rem; color:var(--ink); text-align:left; }
+.species:hover { border-color:#83a48b; background:#eff5ed; }
+.species[aria-pressed="true"] { border-color:#337456; background:#e4f0e5; box-shadow:inset 0 0 0 1px #337456; }
+.species-name { display:flex; gap:.61rem; align-items:center; font-weight:730; }
+.species-name::before { content:""; width:15px; height:15px; flex:none; border:1px solid #81988a; border-radius:50%; background:var(--white); }
+.species[aria-pressed="true"] .species-name::before { border:4px solid #337456; }
+.species-count { color:var(--sub); font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:.65rem; margin-top:.95rem; }
+.filters label { display:grid; gap:.37rem; min-width:0; font-size:.93rem; font-weight:690; }
+.select-shell { position:relative; display:block; }
+.select-shell::after { position:absolute; right:15px; top:18px; width:8px; height:8px; content:""; border-right:2px solid #496657; border-bottom:2px solid #496657; transform:rotate(45deg); pointer-events:none; }
+select { appearance:none; width:100%; min-width:0; min-height:46px; padding:.6rem 2rem .6rem .7rem; border:1px solid #bccec0; border-radius:7px; color:var(--ink); background:#f8faf8; font-weight:490; text-overflow:ellipsis; }
+select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
+.secondary { min-height:44px; padding:.53rem .81rem; border:1px solid var(--line); border-radius:7px; color:var(--green); background:var(--white); font-size:.9rem; font-weight:690; }
+.secondary:hover { background:#e9f2e9; }
+.secondary:disabled { color:#6b7b71; background:#f3f5f3; }
+.results { margin-top:1.35rem; }
+.results-top { display:flex; align-items:baseline; gap:.8rem; justify-content:space-between; margin-bottom:.55rem; }
+.results-top h2 { font-size:1.3rem; letter-spacing:-.036em; }
+.results-top p { color:var(--sub); font-size:.9rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.result-panel { border:1px solid var(--line); border-radius:12px; background:var(--white); overflow:hidden; }
+.result-head, .entry summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(84px,.5fr) 12px; gap:.7rem; align-items:center; padding:.65rem 1.05rem; }
+.result-head { background:#e8f1e8; color:#385f4d; font-size:.78rem; font-weight:730; }
+.entry + .entry { border-top:1px solid var(--line); }
+.entry summary { list-style:none; cursor:pointer; min-height:57px; }
+.entry summary::-webkit-details-marker { display:none; }
+.entry summary:hover, .entry[open] summary { background:#f1f7f1; }
+.entry summary:focus-visible { outline-offset:-3px; }
+.drug { font-weight:690; overflow-wrap:anywhere; }
+.condition { color:var(--sub); font-size:.9rem; overflow-wrap:anywhere; }
+.kind { background:#faefdb; color:#705122; padding:.18rem .43rem; font-weight:650; border-radius:5px; font-size:.78rem; justify-self:start; }
+.kind[data-kind="dose"] { color:#205c42; background:#e1f1e7; }
+.chevron { width:7px; height:7px; border-right:1.5px solid #426b58; border-bottom:1.5px solid #426b58; transform:rotate(45deg); }
+.entry[open] .chevron { transform:rotate(225deg); }
+.entry-body { padding:1rem 1.05rem 1.25rem; background:#f8fbf8; }
+.entry-body h3 { font-size:1.02rem; margin-bottom:.4rem; }
+.entry-body p { max-width:83ch; margin-top:.53rem; }
+.regimen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:.7rem .8rem; background:#e9f2e9; border:1px solid #d5e5d7; border-radius:8px; margin:.6rem 0 .76rem; }
+.regimen dt { color:#355849; font-weight:730; font-size:.85rem; }
+.regimen dd { margin:.18rem 0 0; overflow-wrap:anywhere; }
+.source-links { list-style:none; padding:0; margin:.75rem 0 0; }
+.source-links li + li { margin-top:.3rem; }
+.source-section { font-size:.86rem; color:var(--sub); }
+.empty { padding:1.6rem; text-align:center; }
+.empty strong { display:block; }
+.empty p { margin-top:.25rem; color:var(--sub); }
+.source-panel { margin-top:1.2rem; padding:.85rem 1rem; border:1px solid var(--line); border-radius:11px; background:var(--white); scroll-margin-top:1rem; }
+.source-panel summary { cursor:pointer; font-weight:720; }
+.source-panel p { margin:.65rem 0 .45rem; color:var(--sub); font-size:.9rem; }
+.source-panel ul { display:grid; grid-template-columns:1fr 1fr; gap:.65rem 1.4rem; margin:.8rem 0 .35rem; padding:0; list-style:none; }
+.source-panel li { border-top:1px solid var(--line); padding-top:.55rem; font-size:.93rem; }
+.source-panel small { display:block; color:var(--sub); font-size:.8rem; }
+@media (max-width:740px) { .wrap { width:calc(100% - 34px); } .hero { grid-template-columns:1fr; gap:1.15rem; padding:1.6rem; } .hero-stats { justify-self:start; } .hero::after { inset:-90% -60% -55% 6%; } .notice { margin-bottom:22px; } .filters { grid-template-columns:1fr 1fr; } .filters .secondary { grid-column:1/-1; justify-self:start; } .result-head,.entry summary { gap:.45rem; padding-inline:.65rem; } }
+@media (max-width:480px) { main { padding-block:17px 32px; } .top .wrap { min-height:57px; } nav { gap:.65rem; } nav a { font-size:.81rem; } .hero { padding:1.25rem; } .hero-stats { padding:.66rem .79rem; } .hero-stats dd { font-size:1.65rem; } .selector-panel { padding:.76rem; } .filters { grid-template-columns:1fr; } .species { flex-direction:column; align-items:flex-start; } .result-head,.entry summary { grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr) minmax(58px,.64fr) 7px; } .drug,.condition { font-size:.88rem; } .kind { font-size:.73rem; padding-inline:.25rem; } .regimen,.source-panel ul { grid-template-columns:1fr; } .regimen { gap:.65rem; } }
+@media (max-width:400px) { nav a[href="#lookup"] { display:none; } .brand { gap:.45rem; } }
+@media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#lookup">Skip to medication lookup</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">+</div><div>EDIA Veterinary <span>v4</span></div></div>
+    <nav aria-label="Main navigation"><a href="index.html">Formulary</a><a href="#lookup">Lookup</a><a href="#sources" id="sources-nav">Sources</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">Emergency medication reference</h1>
+      <p>Source-linked veterinary references for dogs and cats.</p>
+    </div>
+    <dl class="hero-stats" aria-label="Coverage">
+      <div><dt>Species</dt><dd id="species-total"></dd></div>
+      <div><dt>References</dt><dd id="entry-total"></dd></div>
+    </dl>
+  </section>
+  <aside class="notice" aria-label="Use and review status">
+    <span aria-hidden="true">i</span><p><strong>Educational prototype.</strong> Entries await independent veterinary review. For patient care, use the full source and your approved clinical protocol. If your pet has an emergency, contact a veterinarian.</p>
+  </aside>
+  <section class="lookup" id="lookup" aria-labelledby="lookup-title">
+    <h2 class="lookup-title" id="lookup-title">Medication lookup</h2>
+    <div class="selector-panel">
+      <fieldset>
+        <legend>Species</legend>
+        <button type="button" class="species" data-species="Dog" aria-pressed="false"><span class="species-name">Dog</span><span class="species-count" aria-hidden="true"></span></button>
+        <button type="button" class="species" data-species="Cat" aria-pressed="false"><span class="species-name">Cat</span><span class="species-count" aria-hidden="true"></span></button>
+      </fieldset>
+      <div class="filters">
+        <label>Drug <span class="select-shell"><select id="drug" disabled><option value="">All drugs</option></select></span></label>
+        <label>Condition <span class="select-shell"><select id="condition" disabled><option value="">All conditions</option></select></span></label>
+        <button type="button" class="secondary" id="clear" disabled>Clear filters</button>
+      </div>
+    </div>
+  </section>
+  <section class="results" aria-labelledby="results-title">
+    <div class="results-top"><h2 id="results-title">References</h2><p id="status" role="status" aria-atomic="true"></p></div>
+    <div class="result-panel">
+      <div class="result-head" id="head" aria-hidden="true" hidden><span>Drug</span><span>Condition</span><span>Entry type</span></div>
+      <div id="results"></div>
+      <div id="start" class="empty"><strong>Choose a species to begin</strong><p>Then filter by drug, condition, or both.</p></div>
+      <div id="no-results" class="empty" hidden><strong>No matching references</strong><p>Choose another drug or condition, or clear the filters.</p></div>
+      <noscript><div class="empty">Enable JavaScript to use the lookup.</div></noscript>
+    </div>
+  </section>
+  <details class="source-panel" id="sources">
+    <summary>Source library</summary>
+    <p id="source-note"></p>
+    <ul id="source-list"></ul>
+  </details>
+</main>
+<template id="entry-template">
+  <details class="entry">
+    <summary><span class="drug"></span><span class="condition"></span><span class="kind"></span><span class="chevron" aria-hidden="true"></span></summary>
+    <div class="entry-body">
+      <h3></h3>
+      <dl class="regimen" hidden>
+        <div><dt>Dose in cited source</dt><dd class="dose"></dd></div>
+        <div><dt>Route</dt><dd class="route"></dd></div>
+        <div><dt>Timing</dt><dd class="timing"></dd></div>
+      </dl>
+      <p class="context"></p>
+      <p><strong>Clinical considerations.</strong> <span class="precautions"></span></p>
+      <ul class="source-links" aria-label="Evidence sources"></ul>
+      <p class="source-section"></p>
+    </div>
+  </details>
+</template>
+<script type="application/json" id="entry-data">{"entries": [{"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Epinephrine", "section": "ALS-06 to ALS-08 and the cardiac arrest algorithm", "dose": "0.01 mg/kg", "route": "IV or IO", "timing": "Every 3–5 minutes during resuscitation", "context": "Standard-dose vasopressor in pulseless patients with a nonshockable rhythm during veterinary CPR.", "precautions": "Use the complete rhythm-based algorithm. RECOVER advises against high-dose epinephrine during CPR."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Epinephrine", "section": "ALS-06 to ALS-08 and the cardiac arrest algorithm", "dose": "0.01 mg/kg", "route": "IV or IO", "timing": "Every 3–5 minutes during resuscitation", "context": "Standard-dose vasopressor in pulseless patients with a nonshockable rhythm during veterinary CPR.", "precautions": "Use the complete rhythm-based algorithm. RECOVER advises against high-dose epinephrine during CPR."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Atropine", "section": "ALS-09 and ALS-19, atropine in nonshockable arrest", "dose": "0.04 mg/kg", "route": "IV or IO", "timing": "Once during CPR if selected", "context": "RECOVER suggests a single dose as an option for dogs and cats with a nonshockable arrest rhythm.", "precautions": "Use early in the appropriate arrest branch if selected. This entry follows the dose in the written recommendation."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Atropine", "section": "ALS-09 and ALS-19, atropine in nonshockable arrest", "dose": "0.04 mg/kg", "route": "IV or IO", "timing": "Once during CPR if selected", "context": "RECOVER suggests a single dose as an option for dogs and cats with a nonshockable arrest rhythm.", "precautions": "Use early in the appropriate arrest branch if selected. This entry follows the dose in the written recommendation."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Vasopressin", "section": "ALS vasopressors and the cardiac arrest algorithm", "dose": "0.8 units/kg", "route": "IV or IO", "timing": "Every 3–5 minutes while a nonshockable rhythm persists, if selected", "context": "The RECOVER narrative describes vasopressin as an alternative vasopressor in the nonshockable pathway.", "precautions": "Confirm drug selection, formulation and vascular access in the complete protocol. Coordinate timing with the CPR team."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Nonshockable rhythm", "drug": "Vasopressin", "section": "ALS vasopressors and the cardiac arrest algorithm", "dose": "0.8 units/kg", "route": "IV or IO", "timing": "Every 3–5 minutes while a nonshockable rhythm persists, if selected", "context": "The RECOVER narrative describes vasopressin as an alternative vasopressor in the nonshockable pathway.", "precautions": "Confirm drug selection, formulation and vascular access in the complete protocol. Coordinate timing with the CPR team."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Shock-refractory VF or pulseless VT", "drug": "Epinephrine", "section": "ALS-16 and the cardiac arrest algorithm", "dose": "", "route": "", "timing": "", "context": "The shockable pathway prioritizes defibrillation. The protocol describes when a standard-dose vasopressor can be considered after defibrillation attempts.", "precautions": "Use the timing in the shockable branch. Do not copy the sequence for a nonshockable rhythm into this pathway."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Shock-refractory VF or pulseless VT", "drug": "Epinephrine", "section": "ALS-16 and the cardiac arrest algorithm", "dose": "", "route": "", "timing": "", "context": "The shockable pathway prioritizes defibrillation. The protocol describes when a standard-dose vasopressor can be considered after defibrillation attempts.", "precautions": "Use the timing in the shockable branch. Do not copy the sequence for a nonshockable rhythm into this pathway."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Shock-refractory VF or pulseless VT", "drug": "Lidocaine", "section": "ALS-01 · Antiarrhythmics", "dose": "2 mg/kg", "route": "IV", "timing": "After an unsuccessful initial shock, if selected", "context": "RECOVER suggests lidocaine for selected dogs with shock-refractory ventricular fibrillation or pulseless ventricular tachycardia.", "precautions": "Use only as an adjunct within the rhythm-specific CPR protocol. Check the dosing table and treatment sequence."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Shock-refractory VF or pulseless VT", "drug": "Amiodarone", "section": "ALS-02 and Table 2 · Antiarrhythmics", "dose": "5 mg/kg", "route": "IV", "timing": "Over 2–4 minutes in the cited table, after an unsuccessful initial shock", "context": "RECOVER suggests amiodarone for selected cats with shock-refractory ventricular fibrillation or pulseless ventricular tachycardia.", "precautions": "Check the formulation and the full feline resuscitation pathway. Coordinate antiarrhythmic timing with defibrillation."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Suspected drug contribution", "drug": "Naloxone", "section": "ALS-13 · Other medications and interventions", "dose": "0.04 mg/kg", "route": "IV or IO", "timing": "After BLS and other high-priority ALS interventions are started", "context": "RECOVER specifies naloxone for dogs and cats in cardiopulmonary arrest after a recently administered opioid.", "precautions": "Reversal is an adjunct to airway support and CPR. Use the complete protocol for patient selection and post-reversal monitoring."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Suspected drug contribution", "drug": "Naloxone", "section": "ALS-13 · Other medications and interventions", "dose": "0.04 mg/kg", "route": "IV or IO", "timing": "After BLS and other high-priority ALS interventions are started", "context": "RECOVER specifies naloxone for dogs and cats in cardiopulmonary arrest after a recently administered opioid.", "precautions": "Reversal is an adjunct to airway support and CPR. Use the complete protocol for patient selection and post-reversal monitoring."}, {"species": "Dog", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Suspected drug contribution", "drug": "Flumazenil", "section": "Reversal agents and CPR dosing table", "dose": "", "route": "", "timing": "", "context": "The RECOVER table includes a benzodiazepine reversal option when recent administration is relevant to the arrest.", "precautions": "Confirm exposure and contraindications. The arrest table should be used in its CPR setting."}, {"species": "Cat", "sources": ["recover"], "condition": "Cardiopulmonary arrest · Suspected drug contribution", "drug": "Flumazenil", "section": "Reversal agents and CPR dosing table", "dose": "", "route": "", "timing": "", "context": "The RECOVER table includes a benzodiazepine reversal option when recent administration is relevant to the arrest.", "precautions": "Confirm exposure and contraindications. The arrest table should be used in its CPR setting."}, {"species": "Dog", "sources": ["atipamezole"], "condition": "Sedation reversal · Dexmedetomidine or medetomidine", "drug": "Atipamezole", "section": "Indications, Dosage and Administration, Tables 1–2", "dose": "", "route": "", "timing": "", "context": "The US Antisedan label covers reversal of dexmedetomidine or medetomidine sedation and analgesia in dogs.", "precautions": "The label uses different body-surface-area tables depending on the prior agonist route. Confirm the label and restore appropriate analgesia and monitoring."}, {"species": "Dog", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Midazolam", "section": "Section 8 · First-line treatment in hospital", "dose": "", "route": "", "timing": "", "context": "The ACVIM consensus includes route-specific benzodiazepine pathways for initial hospital treatment. Check the recommendation for the selected species.", "precautions": "Confirm access, airway monitoring, repeat criteria and when to escalate to longer-acting therapy."}, {"species": "Cat", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Midazolam", "section": "Section 8 · First-line treatment in hospital", "dose": "", "route": "", "timing": "", "context": "The ACVIM consensus includes route-specific benzodiazepine pathways for initial hospital treatment. Check the recommendation for the selected species.", "precautions": "Confirm access, airway monitoring, repeat criteria and when to escalate to longer-acting therapy."}, {"species": "Dog", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Diazepam", "section": "Sections 8–9 · First-line treatment and in-hospital escalation", "dose": "", "route": "", "timing": "", "context": "The consensus describes IV diazepam as a canine first-line option, with distinct repeat and infusion guidance for persistent seizures.", "precautions": "Use the in-hospital route and escalation pathway. Avoid substituting an outpatient regimen."}, {"species": "Dog", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Levetiracetam", "section": "Section 10 · Second-line treatment", "dose": "", "route": "", "timing": "", "context": "ACVIM describes levetiracetam as a longer-acting antiseizure option during escalation in hospital.", "precautions": "Use the source for species- and route-specific loading guidance and reassess response to prior treatment."}, {"species": "Cat", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Levetiracetam", "section": "Section 10 · Second-line treatment", "dose": "", "route": "", "timing": "", "context": "ACVIM describes levetiracetam as a longer-acting antiseizure option during escalation in hospital.", "precautions": "Use the source for species- and route-specific loading guidance and reassess response to prior treatment."}, {"species": "Dog", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Phenobarbital", "section": "Section 10 · Second-line treatment", "dose": "", "route": "", "timing": "", "context": "ACVIM discusses phenobarbital loading during escalation for emergency seizures.", "precautions": "Consider prior maintenance therapy, hepatic status and concurrent sedatives. Use respiratory and cardiovascular monitoring per protocol."}, {"species": "Cat", "sources": ["seizure"], "condition": "Status epilepticus", "drug": "Phenobarbital", "section": "Section 10 · Second-line treatment", "dose": "", "route": "", "timing": "", "context": "ACVIM discusses phenobarbital loading during escalation for emergency seizures.", "precautions": "Consider prior maintenance therapy, hepatic status and concurrent sedatives. Use respiratory and cardiovascular monitoring per protocol."}, {"species": "Dog", "sources": ["seizure"], "condition": "Cluster seizures", "drug": "Levetiracetam", "section": "Section 12 · Cluster seizure management", "dose": "", "route": "", "timing": "", "context": "The consensus describes short-term levetiracetam pulse treatment as part of cluster seizure management.", "precautions": "The source distinguishes species, ability to swallow and route. Follow the emergency plan and escalation criteria."}, {"species": "Cat", "sources": ["seizure"], "condition": "Cluster seizures", "drug": "Levetiracetam", "section": "Section 12 · Cluster seizure management", "dose": "", "route": "", "timing": "", "context": "The consensus describes short-term levetiracetam pulse treatment as part of cluster seizure management.", "precautions": "The source distinguishes species, ability to swallow and route. Follow the emergency plan and escalation criteria."}, {"species": "Dog", "sources": ["seizure"], "condition": "Cluster seizures", "drug": "Midazolam", "section": "Section 12 · Cluster seizure management", "dose": "", "route": "", "timing": "", "context": "Check the consensus pathway for short-acting seizure termination and hospital escalation when seizures recur.", "precautions": "Use route- and setting-specific guidance. Escalate according to the specialist emergency plan."}, {"species": "Cat", "sources": ["seizure"], "condition": "Cluster seizures", "drug": "Midazolam", "section": "Section 12 · Cluster seizure management", "dose": "", "route": "", "timing": "", "context": "Check the consensus pathway for short-acting seizure termination and hospital escalation when seizures recur.", "precautions": "Use route- and setting-specific guidance. Escalate according to the specialist emergency plan."}, {"species": "Dog", "sources": ["fluids"], "condition": "Hypovolemia · Initial fluid resuscitation", "drug": "Buffered isotonic crystalloid", "section": "Correcting Hypovolemia and Table 5", "dose": "15–20 mL/kg", "route": "IV or IO", "timing": "Over 15–30 minutes, then reassess perfusion", "context": "Initial AAHA bolus for canine hypovolemia in a monitored setting.", "precautions": "Reassess after each bolus. Adjust subsequent fluid to perfusion response and risk of overload. Hemorrhage and heart disease require condition-specific planning."}, {"species": "Cat", "sources": ["fluids"], "condition": "Hypovolemia · Initial fluid resuscitation", "drug": "Buffered isotonic crystalloid", "section": "Correcting Hypovolemia and Table 5", "dose": "5–10 mL/kg", "route": "IV or IO", "timing": "Over 15–30 minutes, then reassess perfusion", "context": "Initial AAHA bolus for feline hypovolemia in a monitored setting.", "precautions": "Reassess after each bolus. Individualize volume in cats with hypothermia, cardiac disease or other overload risk. See the ill-patient fluid guidance for special cases."}, {"species": "Dog", "sources": ["ill-fluids"], "condition": "Hypoglycemia · Symptomatic inpatient", "drug": "Dextrose", "section": "Hypoglycemia subsection", "dose": "0.25–0.5 g/kg from 50% stock, diluted before administration", "route": "IV", "timing": "Over 2–5 minutes in the cited AAHA guidance", "context": "AAHA describes a diluted IV bolus for clinically significant hypoglycemia with compatible signs. Review the source dilution and infusion instructions.", "precautions": "Confirm concentration and dilution before giving. Recheck glucose and investigate the cause. Ongoing supplementation depends on monitored response."}, {"species": "Cat", "sources": ["ill-fluids"], "condition": "Hypoglycemia · Symptomatic inpatient", "drug": "Dextrose", "section": "Hypoglycemia subsection", "dose": "0.25–0.5 g/kg from 50% stock, diluted before administration", "route": "IV", "timing": "Over 2–5 minutes in the cited AAHA guidance", "context": "AAHA describes a diluted IV bolus for clinically significant hypoglycemia with compatible signs. Review the source dilution and infusion instructions.", "precautions": "Confirm concentration and dilution before giving. Recheck glucose and investigate the cause. Ongoing supplementation depends on monitored response."}, {"species": "Dog", "sources": ["dog-mv"], "condition": "Acute heart failure · Myxomatous mitral valve disease", "drug": "Furosemide", "section": "Stage C, acute hospital treatment", "dose": "", "route": "", "timing": "", "context": "The ACVIM acute Stage C pathway uses furosemide in dogs with congestive heart failure due to myxomatous mitral valve disease.", "precautions": "Confirm the cause of respiratory distress. Follow response and renal/electrolyte monitoring during repeat dosing."}, {"species": "Cat", "sources": ["cat-cardiac"], "condition": "Acute heart failure · Cardiomyopathy", "drug": "Furosemide", "section": "Stage C, acute treatment of congestive heart failure", "dose": "", "route": "", "timing": "", "context": "The feline consensus describes IV furosemide for acute congestive heart failure, especially cardiogenic pulmonary edema.", "precautions": "Minimize stress and evaluate need for oxygen and drainage of pleural effusion. Follow the feline pathway and monitor response."}, {"species": "Cat", "sources": ["cat-cardiac"], "condition": "Arterial thromboembolism · Antiplatelet therapy", "drug": "Clopidogrel", "section": "Treatment of cats with arterial thromboembolism", "dose": "", "route": "", "timing": "", "context": "ACVIM discusses instituting clopidogrel after a cat can tolerate oral medication. It is one part of a broader plan including acute analgesia and assessment of concurrent disease.", "precautions": "Use the complete treatment pathway and account for bleeding risk and any concurrent anticoagulation."}, {"species": "Cat", "sources": ["cat-urinary"], "condition": "Hyperkalemia · Urethral obstruction", "drug": "Calcium gluconate", "section": "Table 2 · Management of hyperkalemia with urethral obstruction", "dose": "", "route": "", "timing": "", "context": "The feline guideline includes calcium gluconate for temporary cardiac membrane stabilization in the appropriate hyperkalemic setting.", "precautions": "Check concentration, elemental calcium units, infusion rate and ECG monitoring in the protocol. Relieving the obstruction and addressing potassium remain necessary."}, {"species": "Cat", "sources": ["cat-urinary"], "condition": "Hyperkalemia · Urethral obstruction", "drug": "Regular insulin with dextrose", "section": "Table 2 · Management of hyperkalemia with urethral obstruction", "dose": "", "route": "", "timing": "", "context": "The feline guideline includes regular insulin with dextrose as a monitored option for shifting potassium intracellularly.", "precautions": "Consult the exact paired regimen and serial glucose and potassium monitoring requirements. Arrange definitive relief of obstruction."}, {"species": "Cat", "sources": ["cat-urinary"], "condition": "Hyperkalemia · Urethral obstruction", "drug": "Dextrose", "section": "Table 2 · Management of hyperkalemia with urethral obstruction", "dose": "", "route": "", "timing": "", "context": "Dextrose appears in the feline hyperkalemia pathway, with the choice depending on the case and whether regular insulin is used.", "precautions": "Use the feline table rather than the separate hypoglycemia pathway. Monitor glucose and potassium."}, {"species": "Dog", "sources": ["anaphylaxis", "recover-aid"], "condition": "Anaphylaxis", "drug": "Epinephrine", "section": "Emergency treatment in small animal practice and RECOVER prehospital context", "dose": "", "route": "", "timing": "", "context": "Epinephrine is the time-critical medication discussed in the small-animal emergency pathway. The RECOVER first-aid statement covers a separate prehospital context.", "precautions": "Route, formulation and timing depend on setting and stability. Follow the veterinary protocol for airway, circulatory and adjunctive care."}, {"species": "Cat", "sources": ["anaphylaxis", "recover-aid"], "condition": "Anaphylaxis", "drug": "Epinephrine", "section": "Emergency treatment in small animal practice and RECOVER prehospital context", "dose": "", "route": "", "timing": "", "context": "Epinephrine is the time-critical medication discussed in the small-animal emergency pathway. The RECOVER first-aid statement covers a separate prehospital context.", "precautions": "Route, formulation and timing depend on setting and stability. Follow the veterinary protocol for airway, circulatory and adjunctive care."}, {"species": "Dog", "sources": ["rodenticide"], "condition": "Anticoagulant rodenticide poisoning", "drug": "Phytonadione (vitamin K1)", "section": "Treatment of anticoagulant rodenticide poisoning", "dose": "", "route": "", "timing": "", "context": "Vitamin K1 is the specific therapy described for anticoagulant rodenticide exposures. Product identification is central to selecting the pathway.", "precautions": "Duration and post-treatment coagulation testing depend on the exposure. Active bleeding requires separate assessment and supportive treatment."}, {"species": "Cat", "sources": ["rodenticide"], "condition": "Anticoagulant rodenticide poisoning", "drug": "Phytonadione (vitamin K1)", "section": "Treatment of anticoagulant rodenticide poisoning", "dose": "", "route": "", "timing": "", "context": "Vitamin K1 is the specific therapy described for anticoagulant rodenticide exposures. Product identification is central to selecting the pathway.", "precautions": "Duration and post-treatment coagulation testing depend on the exposure. Active bleeding requires separate assessment and supportive treatment."}, {"species": "Dog", "sources": ["acetaminophen"], "condition": "Acetaminophen poisoning", "drug": "N-acetylcysteine", "section": "Acetaminophen toxicosis · Treatment", "dose": "", "route": "", "timing": "", "context": "Merck discusses N-acetylcysteine as an antidote in acetaminophen toxicosis. Evaluate exposure and species-specific clinical findings with veterinary toxicology support.", "precautions": "Use a veterinary formulation, route and regimen from the source with monitoring for hematologic and hepatic effects."}, {"species": "Cat", "sources": ["acetaminophen"], "condition": "Acetaminophen poisoning", "drug": "N-acetylcysteine", "section": "Acetaminophen toxicosis · Treatment", "dose": "", "route": "", "timing": "", "context": "Merck discusses N-acetylcysteine as an antidote in acetaminophen toxicosis. Evaluate exposure and species-specific clinical findings with veterinary toxicology support.", "precautions": "Use a veterinary formulation, route and regimen from the source with monitoring for hematologic and hepatic effects."}, {"species": "Dog", "sources": ["dog-dka"], "condition": "Diabetic ketoacidosis", "drug": "Regular insulin", "section": "Insulin therapy in canine DKA", "dose": "", "route": "", "timing": "", "context": "The canine AAHA inpatient pathway includes regular insulin to resolve ketosis, with route and administration options described in the guideline.", "precautions": "Coordinate insulin with fluids, glucose and electrolyte monitoring. Follow the canine DKA protocol rather than a routine outpatient insulin schedule."}, {"species": "Cat", "sources": ["cat-dka"], "condition": "Diabetic ketoacidosis", "drug": "Regular insulin", "section": "Insulin therapy and Figure 12.1", "dose": "", "route": "", "timing": "", "context": "Regular insulin appears in the feline AAHA DKA discussion as part of monitored hospital care.", "precautions": "Select the regimen in the feline protocol, accounting for volume status, glucose, ketones and electrolytes."}, {"species": "Cat", "sources": ["cat-dka"], "condition": "Diabetic ketoacidosis", "drug": "Insulin glargine", "section": "Insulin therapy and Figure 12.1", "dose": "", "route": "", "timing": "", "context": "The feline AAHA guideline describes a glargine-based protocol option for an appropriate monitored inpatient case.", "precautions": "Use the complete feline protocol for timing, glucose and electrolyte thresholds and reassessment."}], "sources": {"recover": {"organization": "RECOVER Initiative", "year": 2024, "title": "Updated treatment recommendations for CPR in dogs and cats", "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/vec.13391"}, "seizure": {"organization": "ACVIM", "year": 2024, "title": "Consensus statement on status epilepticus and cluster seizures in dogs and cats", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10800221/"}, "fluids": {"organization": "AAHA", "year": 2024, "title": "Fluid therapy for dogs and cats · Replacement and maintenance", "url": "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-3-fluids-for-replacement-and-maintenance/"}, "ill-fluids": {"organization": "AAHA", "year": 2024, "title": "Fluid therapy for dogs and cats · Fluid therapy in ill patients", "url": "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-5-fluid-therapy-in-ill-patients/"}, "dog-mv": {"organization": "ACVIM", "year": 2019, "title": "Myxomatous mitral valve disease in dogs", "url": "https://onlinelibrary.wiley.com/doi/10.1111/jvim.15488"}, "cat-cardiac": {"organization": "ACVIM", "year": 2020, "title": "Cardiomyopathies in cats · Classification, diagnosis and management", "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/jvim.15745"}, "cat-urinary": {"organization": "International Cat Care", "year": 2025, "title": "Consensus guidelines on lower urinary tract diseases in cats", "url": "https://journals.sagepub.com/doi/full/10.1177/1098612X241309176"}, "anaphylaxis": {"organization": "BSAVA", "year": 2024, "title": "Anaphylaxis · Emergency treatment in small animal practice", "url": "https://www.bsavalibrary.com/content/chapter/10.22233/9781913859145.ch2sec2"}, "recover-aid": {"organization": "RECOVER Initiative", "year": 2026, "title": "First Aid treatment recommendations for allergic reaction and anaphylaxis in dogs and cats", "url": "https://onlinelibrary.wiley.com/doi/10.1111/vec.70137"}, "atipamezole": {"organization": "DailyMed · US animal drug label", "year": null, "title": "Antisedan (atipamezole hydrochloride)", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=403065e1-4c1a-433c-bb1b-6a2951946297"}, "rodenticide": {"organization": "Merck Veterinary Manual", "year": null, "title": "Anticoagulant rodenticide poisoning in animals", "url": "https://www.merckvetmanual.com/toxicology/rodenticide-poisoning/anticoagulant-rodenticide-poisoning-in-animals"}, "acetaminophen": {"organization": "Merck Veterinary Manual", "year": 2024, "title": "Toxicoses from human analgesics in animals", "url": "https://www.merckvetmanual.com/toxicology/toxicoses-from-human-analgesics/toxicoses-from-human-analgesics-in-animals"}, "dog-dka": {"organization": "AAHA", "year": 2026, "title": "Diabetes management guidelines · Diabetic ketoacidosis in dogs", "url": "https://www.aaha.org/resources/2026-aaha-diabetes-management-guidelines-for-dogs/section-3-diabetic-ketoacidosis-in-dogs/"}, "cat-dka": {"organization": "AAHA", "year": 2026, "title": "Diabetes management guidelines · Diabetic ketoacidosis in cats", "url": "https://www.aaha.org/resources/2026-aaha-diabetes-management-guidelines-for-cats/section-12-diabetic-ketoacidosis-in-cats/"}}, "compiledOn": "2026-12-10"}</script>
+<script>
+'use strict';
+const { entries, sources, compiledOn } = JSON.parse(document.querySelector('#entry-data').textContent);
+const collator = new Intl.Collator('en');
+entries.sort((a, b) => collator.compare(a.drug, b.drug) || collator.compare(a.condition, b.condition));
+const drug = document.querySelector('#drug');
+const condition = document.querySelector('#condition');
+const results = document.querySelector('#results');
+const status = document.querySelector('#status');
+const clear = document.querySelector('#clear');
+const buttons = [...document.querySelectorAll('.species')];
+const templates = document.querySelector('#entry-template');
+let species = '';
+let speciesEntries = [];
+
+const sourceList = document.querySelector('#source-list');
+const displayDate = new Intl.DateTimeFormat('en', {dateStyle:'long', timeZone:'UTC'}).format(new Date(compiledOn));
+document.querySelector('#source-note').textContent = `Sources compiled ${displayDate}. Check the linked publication for updates.`;
+document.querySelector('#species-total').textContent = buttons.length;
+document.querySelector('#entry-total').textContent = entries.length;
+document.querySelector('#sources-nav').addEventListener('click', () => { document.querySelector('#sources').open = true; });
+
+function sourceItem(key, showPublisher) {
+  const source = sources[key];
+  const item = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = source.url;
+  link.textContent = source.title;
+  item.append(link);
+  if (showPublisher) {
+    const publisher = document.createElement('small');
+    publisher.textContent = source.year ? `${source.organization} · ${source.year}` : source.organization;
+    item.append(publisher);
+  }
+  return item;
+}
+for (const key of Object.keys(sources)) sourceList.append(sourceItem(key, true));
+for (const button of buttons) {
+  const count = entries.filter(entry => entry.species === button.dataset.species).length;
+  button.querySelector('.species-count').textContent = `${count} references`;
+  button.addEventListener('click', () => chooseSpecies(button.dataset.species));
+}
+
+function fillSelect(select, values, placeholder) {
+  select.replaceChildren(new Option(placeholder, ''));
+  for (const value of [...new Set(values)].sort(collator.compare)) select.add(new Option(value, value));
+  select.disabled = false;
+}
+
+function chooseSpecies(nextSpecies) {
+  if (nextSpecies === species) return;
+  species = nextSpecies;
+  speciesEntries = entries.filter(entry => entry.species === species);
+  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.species === species));
+  fillSelect(drug, speciesEntries.map(entry => entry.drug), 'All drugs');
+  fillSelect(condition, speciesEntries.map(entry => entry.condition), 'All conditions');
+  render();
+}
+
+function renderEntry(entry) {
+  const fragment = templates.content.cloneNode(true);
+  fragment.querySelector('.drug').textContent = entry.drug;
+  fragment.querySelector('.condition').textContent = entry.condition;
+  const kind = fragment.querySelector('.kind');
+  kind.dataset.kind = entry.dose ? 'dose' : 'protocol';
+  kind.textContent = entry.dose ? 'Source dose' : 'Protocol link';
+  fragment.querySelector('h3').textContent = `${entry.species} · ${entry.condition}`;
+  const regimen = fragment.querySelector('.regimen');
+  if (entry.dose) {
+    regimen.hidden = false;
+    for (const field of ['dose', 'route', 'timing']) regimen.querySelector(`.${field}`).textContent = entry[field];
+  }
+  for (const field of ['context', 'precautions']) fragment.querySelector(`.${field}`).textContent = entry[field];
+  const links = fragment.querySelector('.source-links');
+  for (const key of entry.sources) links.append(sourceItem(key, false));
+  fragment.querySelector('.source-section').textContent = entry.section;
+  return fragment;
+}
+
+function render() {
+  const matching = speciesEntries.filter(entry =>
+    (!drug.value || entry.drug === drug.value) && (!condition.value || entry.condition === condition.value)
+  );
+  const fragment = document.createDocumentFragment();
+  for (const entry of matching) fragment.append(renderEntry(entry));
+  results.replaceChildren(fragment);
+  document.querySelector('#start').hidden = Boolean(species);
+  document.querySelector('#no-results').hidden = !species || matching.length > 0;
+  document.querySelector('#head').hidden = matching.length === 0;
+  document.querySelector('#results-title').textContent = species ? `${species} references` : 'References';
+  status.textContent = species ? `${matching.length} ${matching.length === 1 ? 'result' : 'results'}` : '';
+  clear.disabled = !drug.value && !condition.value;
+}
+
+drug.addEventListener('change', render);
+condition.addEventListener('change', render);
+clear.addEventListener('click', () => {
+  drug.value = '';
+  condition.value = '';
+  render();
+  drug.focus();
+});
+render();
+</script>
+</body>
+</html>
