@@ -25,7 +25,7 @@ def build():
         page = page.replace(marker, content)
     destination = ROOT / 'docs'
     destination.mkdir(exist_ok=True)
-    (destination / 'index.html').write_text(page, encoding='utf-8')
+    (destination / 'formulary-reader.html').write_text(page, encoding='utf-8')
     (destination / '.nojekyll').touch()
     copyfile(vendor / 'LICENSE', destination / 'PDFJS-LICENSE.txt')
     print('Built the formulary reader.')

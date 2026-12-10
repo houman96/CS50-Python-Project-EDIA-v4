@@ -1,5 +1,6 @@
 """Validate the veterinary reference dataset and write the standalone site."""
 
+import argparse
 import csv
 import json
 from datetime import date
@@ -12,6 +13,18 @@ SPECIES = {"Dog", "Cat"}
 COMPILED_ON = "2026-12-10"
 COLUMNS = ("Species", "Condition", "Drug", "Source", "Section", "Dose", "Route", "Timing", "Context", "Precautions")
 MARKER = "@@EDIA_DATA@@"
+BOOK_SOURCE = {
+    "organization": "British Small Animal Veterinary Association",
+    "year": 2023,
+    "title": "BSAVA Small Animal Formulary · 11th edition, Part A",
+    "url": "https://www.bsava.com/wp-content/uploads/2026/01/21289-Publications-Catalogue-2026-A5-Landscape.pdf#page=2",
+    "linkLabel": "BSAVA publication details",
+}
+DRUG_ALIASES = {
+    "n-acetylcysteine": "acetylcysteine",
+    "phytonadione (vitamin k1)": "vitamin k1",
+    "adrenaline": "epinephrine",
+}
 
 
 def load_sources(path):
@@ -61,22 +74,81 @@ def load_entries(path, sources):
     return entries
 
 
-def build():
+def reference_key(entry):
+    drug = entry["drug"].casefold()
+    return entry["species"], DRUG_ALIASES.get(drug, drug), entry["condition"].casefold()
+
+
+def add_book_topics(entries):
+    joined = {reference_key(entry): entry for entry in entries}
+    for book_entry in load_entries(ROOT / "bsava-selected.tsv", {"bsava": BOOK_SOURCE}):
+        key = reference_key(book_entry)
+        if key in joined:
+            if book_entry["dose"]:
+                raise ValueError(f"Book dose overlaps another source for {key}")
+            original = joined[key]
+            original["sources"].append("bsava")
+            original["bookContext"] = book_entry["context"]
+            original["bookSection"] = book_entry["section"]
+            original["bookPrecautions"] = book_entry["precautions"]
+        else:
+            book_entry["kind"] = "Book dose" if book_entry["dose"] else "Book guidance"
+            joined[key] = book_entry
+    return list(joined.values())
+
+
+def load_catalog(path):
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    seen = set()
+    for entry in catalog:
+        key = (entry["species"], entry["noteKey"])
+        if entry["species"] not in SPECIES or key in seen or not entry["groups"]:
+            raise ValueError(f"Invalid catalog entry {key}")
+        if not (1 <= entry["page"] <= entry["end"] <= 400):
+            raise ValueError(f"Invalid page range for {key}")
+        seen.add(key)
+        entry["sources"] = ["bsava"]
+        entry["section"] = (
+            f'p. {entry["page"]}' if entry["page"] == entry["end"]
+            else f'pp. {entry["page"]}–{entry["end"]}'
+        )
+    return catalog
+
+
+def build(destination, private_notes_path=None):
     date.fromisoformat(COMPILED_ON)
     sources = load_sources(ROOT / "sources.json")
     entries = load_entries(ROOT / "entries.tsv", sources)
+    entries = add_book_topics(entries)
+    catalog = load_catalog(ROOT / "formulary-catalog.json")
+    sources["bsava"] = BOOK_SOURCE
+    guidance = json.loads((ROOT / "formulary-guidance.json").read_text(encoding="utf-8"))
+    private_notes = None
+    if private_notes_path:
+        private_notes = json.loads(private_notes_path.read_text(encoding="utf-8"))
+        if private_notes.keys() != {entry["noteKey"] for entry in catalog}:
+            raise ValueError("The private excerpts must cover the same monographs as the catalog")
     template = (ROOT / "page.html").read_text(encoding="utf-8")
     if template.count(MARKER) != 1:
         raise ValueError("Expected one data marker in page.html")
-    data = json.dumps({"entries": entries, "sources": sources, "compiledOn": COMPILED_ON}, ensure_ascii=False)
+    data = json.dumps({
+        "entries": entries + catalog,
+        "sources": sources,
+        "guidance": guidance,
+        "privateNotes": private_notes,
+        "monographCount": len({entry["noteKey"] for entry in catalog}),
+        "compiledOn": COMPILED_ON,
+    }, ensure_ascii=False)
     data = data.replace("<", "\\u003c")
-    destination = ROOT / "docs" / "emergency.html"
-    destination.parent.mkdir(exist_ok=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(template.replace(MARKER, data), encoding="utf-8")
-    (destination.parent / ".nojekyll").touch()
     dose_count = sum(bool(entry["dose"]) for entry in entries)
-    print(f"Built {len(entries)} species-specific references ({dose_count} dose summaries) from {len(sources)} sources.")
+    print(f"Built {len(entries)} condition references ({dose_count} dose summaries) and {len(catalog)} species catalog records.")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "docs" / "index.html")
+    parser.add_argument("--private-notes", type=Path)
+    args = parser.parse_args()
+    build(args.output, args.private_notes)

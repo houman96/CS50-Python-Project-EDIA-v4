@@ -75,8 +75,10 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 .entry summary:focus-visible { outline-offset:-3px; }
 .drug { font-weight:690; overflow-wrap:anywhere; }
 .condition { color:var(--sub); font-size:.9rem; overflow-wrap:anywhere; }
-.kind { background:#faefdb; color:#705122; padding:.18rem .43rem; font-weight:650; border-radius:5px; font-size:.78rem; justify-self:start; }
+.kind { background:#faefdb; color:#705122; padding:.18rem .43rem; font-weight:650; border-radius:5px; font-size:.78rem; justify-self:start; overflow-wrap:anywhere; }
 .kind[data-kind="dose"] { color:#205c42; background:#e1f1e7; }
+.kind[data-kind="book"] { color:#3e5164; background:#e8eef5; }
+.kind[data-kind="caution"] { color:#813e32; background:#fae8e4; }
 .chevron { width:7px; height:7px; border-right:1.5px solid #426b58; border-bottom:1.5px solid #426b58; transform:rotate(45deg); }
 .entry[open] .chevron { transform:rotate(225deg); }
 .entry-body { padding:1rem 1.05rem 1.25rem; background:#f8fbf8; }
@@ -88,6 +90,16 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 .source-links { list-style:none; padding:0; margin:.75rem 0 0; }
 .source-links li + li { margin-top:.3rem; }
 .source-section { font-size:.86rem; color:var(--sub); }
+.metadata { margin:.65rem 0 0; display:grid; gap:.3rem; }
+.metadata div { display:flex; flex-wrap:wrap; gap:.23rem .55rem; }
+.metadata dt { font-weight:720; }
+.metadata dd { margin:0; color:var(--sub); }
+.extract { margin:.9rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; }
+.extract summary { display:list-item; padding:.15rem; min-height:0; font-weight:680; }
+.extract dt { margin-top:.75rem; font-weight:710; }
+.extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+.paging { margin-top:.72rem; }
+.filter-note { margin-top:.55rem; color:var(--sub); font-size:.88rem; }
 .empty { padding:1.6rem; text-align:center; }
 .empty strong { display:block; }
 .empty p { margin-top:.25rem; color:var(--sub); }
@@ -108,22 +120,22 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 <header class="top">
   <div class="wrap">
     <div class="brand"><div class="brand-mark" aria-hidden="true">+</div><div>EDIA Veterinary <span>v4</span></div></div>
-    <nav aria-label="Main navigation"><a href="index.html">Formulary</a><a href="#lookup">Lookup</a><a href="#sources" id="sources-nav">Sources</a></nav>
+    <nav aria-label="Main navigation"><a href="#lookup">Lookup</a><a href="#guidance" id="guidance-nav">Guidance</a><a href="#sources" id="sources-nav">Sources</a></nav>
   </div>
 </header>
 <main class="wrap">
   <section class="hero" aria-labelledby="page-title">
     <div>
-      <h1 id="page-title">Emergency medication reference</h1>
-      <p>Source-linked veterinary references for dogs and cats.</p>
+      <h1 id="page-title">Veterinary medication reference</h1>
+      <p>Emergency guidance and the BSAVA formulary for dogs and cats.</p>
     </div>
     <dl class="hero-stats" aria-label="Coverage">
       <div><dt>Species</dt><dd id="species-total"></dd></div>
-      <div><dt>References</dt><dd id="entry-total"></dd></div>
+      <div><dt>Book entries</dt><dd id="entry-total"></dd></div>
     </dl>
   </section>
   <aside class="notice" aria-label="Use and review status">
-    <span aria-hidden="true">i</span><p><strong>Educational prototype.</strong> Entries await independent veterinary review. For patient care, use the full source and your approved clinical protocol. If your pet has an emergency, contact a veterinarian.</p>
+    <span aria-hidden="true">i</span><p><strong>Educational prototype.</strong> Check the full species-specific guidance, current product label, and approved clinical protocol before use. The BSAVA entries cite the 2023 edition and await veterinary review.</p>
   </aside>
   <section class="lookup" id="lookup" aria-labelledby="lookup-title">
     <h2 class="lookup-title" id="lookup-title">Medication lookup</h2>
@@ -138,6 +150,7 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
         <label>Condition <span class="select-shell"><select id="condition" disabled><option value="">All conditions</option></select></span></label>
         <button type="button" class="secondary" id="clear" disabled>Clear filters</button>
       </div>
+      <p class="filter-note" id="topic-note" hidden>These matches include mentions in warnings or other context. Check the species-specific indication.</p>
     </div>
   </section>
   <section class="results" aria-labelledby="results-title">
@@ -149,7 +162,13 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
       <div id="no-results" class="empty" hidden><strong>No matching references</strong><p>Choose another drug or condition, or clear the filters.</p></div>
       <noscript><div class="empty">Enable JavaScript to use the lookup.</div></noscript>
     </div>
+    <button class="secondary paging" type="button" id="show-more" hidden>Show more results</button>
   </section>
+  <details class="source-panel" id="guidance">
+    <summary>Formulary guidance and protocols</summary>
+    <p>Key topics and printed page references from the BSAVA formulary.</p>
+    <ul id="guidance-list"></ul>
+  </details>
   <details class="source-panel" id="sources">
     <summary>Source library</summary>
     <p id="source-note"></p>
@@ -167,7 +186,9 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
         <div><dt>Timing</dt><dd class="timing"></dd></div>
       </dl>
       <p class="context"></p>
-      <p><strong>Clinical considerations.</strong> <span class="precautions"></span></p>
+      <p class="precaution-line"><strong>Clinical considerations.</strong> <span class="precautions"></span></p>
+      <dl class="metadata" hidden></dl>
+      <div class="book-context" hidden></div>
       <ul class="source-links" aria-label="Evidence sources"></ul>
       <p class="source-section"></p>
     </div>
@@ -176,32 +197,44 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 <script type="application/json" id="entry-data">@@EDIA_DATA@@</script>
 <script>
 'use strict';
-const { entries, sources, compiledOn } = JSON.parse(document.querySelector('#entry-data').textContent);
+const { entries, sources, guidance, privateNotes, compiledOn, monographCount } = JSON.parse(document.querySelector('#entry-data').textContent);
 const collator = new Intl.Collator('en');
-entries.sort((a, b) => collator.compare(a.drug, b.drug) || collator.compare(a.condition, b.condition));
-const drug = document.querySelector('#drug');
-const condition = document.querySelector('#condition');
-const results = document.querySelector('#results');
-const status = document.querySelector('#status');
-const clear = document.querySelector('#clear');
+const aliases = new Map([
+  ['N-acetylcysteine', 'Acetylcysteine'],
+  ['Phytonadione (vitamin K1)', 'Vitamin K1'],
+  ['Adrenaline', 'Epinephrine'],
+]);
+const drugName = (entry) => aliases.get(entry.drug) || entry.drug;
+const $ = (selector) => document.querySelector(selector);
+const drug = $('#drug');
+const condition = $('#condition');
+const results = $('#results');
+const status = $('#status');
+const clear = $('#clear');
+const more = $('#show-more');
 const buttons = [...document.querySelectorAll('.species')];
-const templates = document.querySelector('#entry-template');
+const template = $('#entry-template');
+const PAGE_SIZE = 30;
 let species = '';
 let speciesEntries = [];
+let matches = [];
+let displayed = 0;
 
-const sourceList = document.querySelector('#source-list');
+entries.sort((a, b) => Number(Boolean(a.groups)) - Number(Boolean(b.groups)) || collator.compare(drugName(a), drugName(b)) || collator.compare(a.condition, b.condition));
 const displayDate = new Intl.DateTimeFormat('en', {dateStyle:'long', timeZone:'UTC'}).format(new Date(compiledOn));
-document.querySelector('#source-note').textContent = `Sources compiled ${displayDate}. Check the linked publication for updates.`;
-document.querySelector('#species-total').textContent = buttons.length;
-document.querySelector('#entry-total').textContent = entries.length;
-document.querySelector('#sources-nav').addEventListener('click', () => { document.querySelector('#sources').open = true; });
+$('#source-note').textContent = `Sources compiled ${displayDate}. BSAVA page numbers are printed book pages.`;
+$('#species-total').textContent = buttons.length;
+$('#entry-total').textContent = monographCount;
+for (const name of ['sources', 'guidance']) {
+  $(`#${name}-nav`).addEventListener('click', () => { $(`#${name}`).open = true; });
+}
 
 function sourceItem(key, showPublisher) {
   const source = sources[key];
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = source.url;
-  link.textContent = source.title;
+  link.textContent = showPublisher ? source.title : source.linkLabel || source.title;
   item.append(link);
   if (showPublisher) {
     const publisher = document.createElement('small');
@@ -210,17 +243,31 @@ function sourceItem(key, showPublisher) {
   }
   return item;
 }
-for (const key of Object.keys(sources)) sourceList.append(sourceItem(key, true));
+for (const key of Object.keys(sources)) $('#source-list').append(sourceItem(key, true));
+for (const entry of guidance) {
+  const item = document.createElement('li');
+  const heading = document.createElement('strong');
+  heading.textContent = entry.title;
+  const text = document.createElement('small');
+  text.textContent = `${entry.page} · ${entry.summary}`;
+  item.append(heading, text);
+  $('#guidance-list').append(item);
+}
 for (const button of buttons) {
   const count = entries.filter(entry => entry.species === button.dataset.species).length;
   button.querySelector('.species-count').textContent = `${count} references`;
   button.addEventListener('click', () => chooseSpecies(button.dataset.species));
 }
 
-function fillSelect(select, values, placeholder) {
-  select.replaceChildren(new Option(placeholder, ''));
-  for (const value of [...new Set(values)].sort(collator.compare)) select.add(new Option(value, value));
-  select.disabled = false;
+function sortedUnique(values) {
+  return [...new Set(values)].sort(collator.compare);
+}
+
+function addOptions(select, label, values, prefix = '') {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  for (const value of sortedUnique(values)) group.append(new Option(value, prefix + value));
+  select.append(group);
 }
 
 function chooseSpecies(nextSpecies) {
@@ -228,48 +275,133 @@ function chooseSpecies(nextSpecies) {
   species = nextSpecies;
   speciesEntries = entries.filter(entry => entry.species === species);
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.species === species));
-  fillSelect(drug, speciesEntries.map(entry => entry.drug), 'All drugs');
-  fillSelect(condition, speciesEntries.map(entry => entry.condition), 'All conditions');
+  drug.replaceChildren(new Option('All drugs', ''));
+  for (const value of sortedUnique(speciesEntries.map(drugName))) drug.add(new Option(value, value));
+  drug.disabled = false;
+  condition.replaceChildren(new Option('All conditions', ''));
+  addOptions(condition, 'Clinical conditions', speciesEntries.filter(entry => !entry.groups).map(entry => entry.condition));
+  addOptions(condition, 'Formulary categories', speciesEntries.flatMap(entry => entry.groups || []), 'group:');
+  addOptions(condition, 'Topics mentioned in the formulary', speciesEntries.flatMap(entry => entry.topics || []), 'topic:');
+  condition.disabled = false;
   render();
 }
 
+function addDefinition(list, title, text) {
+  const term = document.createElement('dt');
+  const description = document.createElement('dd');
+  term.textContent = title;
+  description.textContent = text;
+  list.append(term, description);
+}
+
+function appendMetadata(fragment, entry) {
+  const list = fragment.querySelector('.metadata');
+  const fields = [
+    ['Therapeutic categories', entry.groups], ['Formulations mentioned', entry.forms],
+    ['Routes mentioned in the species dose section', entry.routes], ['Topics in the monograph', entry.topics],
+    ['Sections to review', entry.warnings],
+  ];
+  for (const [label, values] of fields) {
+    if (!values?.length) continue;
+    const row = document.createElement('div');
+    addDefinition(row, label, values.join(' · '));
+    list.append(row);
+  }
+  list.hidden = !list.childElementCount;
+}
+
+function appendPrivateNotes(container, notes, selectedSpecies) {
+  const disclosure = document.createElement('details');
+  disclosure.className = 'extract';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Source text extracted from your PDF';
+  const note = document.createElement('p');
+  note.className = 'source-section';
+  note.textContent = 'Machine-extracted text. Check the original page for layout, context, units, and any line breaks.';
+  const sections = document.createElement('dl');
+  for (const [label, text] of Object.entries(notes.sections)) addDefinition(sections, label, text);
+  for (const block of notes.doseSections) {
+    if (!block.species.length || block.species.includes(selectedSpecies)) {
+      addDefinition(sections, `Dose section · ${block.heading || 'General notes'}`, block.text.replace(/ [•■] /g, '\n• '));
+    }
+  }
+  disclosure.append(summary, note, sections);
+  container.append(disclosure);
+}
+
 function renderEntry(entry) {
-  const fragment = templates.content.cloneNode(true);
+  const fragment = template.content.cloneNode(true);
   fragment.querySelector('.drug').textContent = entry.drug;
   fragment.querySelector('.condition').textContent = entry.condition;
   const kind = fragment.querySelector('.kind');
-  kind.dataset.kind = entry.dose ? 'dose' : 'protocol';
-  kind.textContent = entry.dose ? 'Source dose' : 'Protocol link';
-  fragment.querySelector('h3').textContent = `${entry.species} · ${entry.condition}`;
+  kind.dataset.kind = entry.dose ? 'dose' : entry.kind === 'Species caution' ? 'caution' : entry.groups ? 'book' : 'protocol';
+  kind.textContent = entry.kind === 'Formulary monograph' ? 'Monograph' : entry.kind || (entry.dose ? 'Source dose' : 'Protocol link');
+  fragment.querySelector('h3').textContent = `${entry.species} · ${entry.groups ? entry.drug : entry.condition}`;
   const regimen = fragment.querySelector('.regimen');
   if (entry.dose) {
     regimen.hidden = false;
+    if (entry.kind === 'Book dose') regimen.querySelector('dt').textContent = 'Dose in BSAVA (2023)';
     for (const field of ['dose', 'route', 'timing']) regimen.querySelector(`.${field}`).textContent = entry[field];
   }
-  for (const field of ['context', 'precautions']) fragment.querySelector(`.${field}`).textContent = entry[field];
+  fragment.querySelector('.context').textContent = entry.context;
+  fragment.querySelector('.precautions').textContent = entry.precautions || '';
+  fragment.querySelector('.precaution-line').hidden = !entry.precautions;
+  if (entry.groups) appendMetadata(fragment, entry);
+  if (entry.bookContext) {
+    const box = fragment.querySelector('.book-context');
+    const note = document.createElement('p');
+    note.textContent = `BSAVA ${entry.bookSection}: ${entry.bookContext} ${entry.bookPrecautions}`;
+    box.append(note);
+    box.hidden = false;
+  }
   const links = fragment.querySelector('.source-links');
   for (const key of entry.sources) links.append(sourceItem(key, false));
   fragment.querySelector('.source-section').textContent = entry.section;
+  if (entry.noteKey && privateNotes?.[entry.noteKey]) {
+    appendPrivateNotes(fragment.querySelector('.entry-body'), privateNotes[entry.noteKey], entry.species);
+  }
   return fragment;
 }
 
-function render() {
-  const matching = speciesEntries.filter(entry =>
-    (!drug.value || entry.drug === drug.value) && (!condition.value || entry.condition === condition.value)
-  );
+function matchesCondition(entry, value) {
+  if (!value) return true;
+  if (value.startsWith('group:')) return entry.groups?.includes(value.slice(6));
+  if (value.startsWith('topic:')) return entry.topics?.includes(value.slice(6));
+  return entry.condition === value;
+}
+
+function appendResults() {
+  const batch = matches.slice(displayed, displayed + PAGE_SIZE);
   const fragment = document.createDocumentFragment();
-  for (const entry of matching) fragment.append(renderEntry(entry));
-  results.replaceChildren(fragment);
-  document.querySelector('#start').hidden = Boolean(species);
-  document.querySelector('#no-results').hidden = !species || matching.length > 0;
-  document.querySelector('#head').hidden = matching.length === 0;
-  document.querySelector('#results-title').textContent = species ? `${species} references` : 'References';
-  status.textContent = species ? `${matching.length} ${matching.length === 1 ? 'result' : 'results'}` : '';
+  for (const entry of batch) fragment.append(renderEntry(entry));
+  results.append(fragment);
+  displayed += batch.length;
+  more.hidden = displayed >= matches.length;
+  status.textContent = !species ? '' : displayed < matches.length
+    ? `${displayed} of ${matches.length} results`
+    : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+}
+
+function render() {
+  matches = speciesEntries.filter(entry => (!drug.value || drugName(entry) === drug.value) && matchesCondition(entry, condition.value));
+  displayed = 0;
+  results.replaceChildren();
+  appendResults();
+  $('#start').hidden = Boolean(species);
+  $('#no-results').hidden = !species || matches.length > 0;
+  $('#head').hidden = matches.length === 0;
+  $('#results-title').textContent = species ? `${species} references` : 'References';
+  $('#topic-note').hidden = !condition.value.startsWith('topic:');
   clear.disabled = !drug.value && !condition.value;
 }
 
 drug.addEventListener('change', render);
 condition.addEventListener('change', render);
+more.addEventListener('click', () => {
+  const next = displayed;
+  appendResults();
+  results.children[next]?.querySelector('summary').focus();
+});
 clear.addEventListener('click', () => {
   drug.value = '';
   condition.value = '';
