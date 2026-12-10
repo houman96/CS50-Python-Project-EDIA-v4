@@ -18,7 +18,6 @@ BOOK_SOURCE = {
     "year": 2023,
     "title": "BSAVA Small Animal Formulary · 11th edition, Part A",
     "url": "https://www.bsava.com/wp-content/uploads/2026/01/21289-Publications-Catalogue-2026-A5-Landscape.pdf#page=2",
-    "linkLabel": "BSAVA publication details",
 }
 DRUG_ALIASES = {
     "n-acetylcysteine": "acetylcysteine",

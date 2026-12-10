@@ -236,7 +236,7 @@ function sourceItem(key, showPublisher) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = source.url;
-  link.textContent = showPublisher ? source.title : source.linkLabel || source.title;
+  link.textContent = source.title;
   item.append(link);
   if (showPublisher) {
     const publisher = document.createElement('small');
@@ -390,7 +390,10 @@ function renderEntry(entry) {
     box.hidden = false;
   }
   const links = fragment.querySelector('.source-links');
-  for (const key of entry.sources) links.append(sourceItem(key, false));
+  for (const key of entry.sources) {
+    if (key !== 'bsava') links.append(sourceItem(key, false));
+  }
+  links.hidden = !links.childElementCount;
   fragment.querySelector('.source-section').textContent = entry.section;
   const noteKey = entry.noteKey || catalogByDrug.get(entry.species + '|' + drugName(entry));
   if (noteKey) {
