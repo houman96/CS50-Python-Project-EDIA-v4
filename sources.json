@@ -1,0 +1,16 @@
+{
+  "recover": {"organization":"RECOVER Initiative","year":2024,"title":"Updated treatment recommendations for CPR in dogs and cats","url":"https://onlinelibrary.wiley.com/doi/full/10.1111/vec.13391"},
+  "seizure": {"organization":"ACVIM","year":2024,"title":"Consensus statement on status epilepticus and cluster seizures in dogs and cats","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10800221/"},
+  "fluids": {"organization":"AAHA","year":2024,"title":"Fluid therapy for dogs and cats · Replacement and maintenance","url":"https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-3-fluids-for-replacement-and-maintenance/"},
+  "ill-fluids": {"organization":"AAHA","year":2024,"title":"Fluid therapy for dogs and cats · Fluid therapy in ill patients","url":"https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-5-fluid-therapy-in-ill-patients/"},
+  "dog-mv": {"organization":"ACVIM","year":2019,"title":"Myxomatous mitral valve disease in dogs","url":"https://onlinelibrary.wiley.com/doi/10.1111/jvim.15488"},
+  "cat-cardiac": {"organization":"ACVIM","year":2020,"title":"Cardiomyopathies in cats · Classification, diagnosis and management","url":"https://onlinelibrary.wiley.com/doi/full/10.1111/jvim.15745"},
+  "cat-urinary": {"organization":"International Cat Care","year":2025,"title":"Consensus guidelines on lower urinary tract diseases in cats","url":"https://journals.sagepub.com/doi/full/10.1177/1098612X241309176"},
+  "anaphylaxis": {"organization":"BSAVA","year":2024,"title":"Anaphylaxis · Emergency treatment in small animal practice","url":"https://www.bsavalibrary.com/content/chapter/10.22233/9781913859145.ch2sec2"},
+  "recover-aid": {"organization":"RECOVER Initiative","year":2026,"title":"First Aid treatment recommendations for allergic reaction and anaphylaxis in dogs and cats","url":"https://onlinelibrary.wiley.com/doi/10.1111/vec.70137"},
+  "atipamezole": {"organization":"DailyMed · US animal drug label","year":null,"title":"Antisedan (atipamezole hydrochloride)","url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=403065e1-4c1a-433c-bb1b-6a2951946297"},
+  "rodenticide": {"organization":"Merck Veterinary Manual","year":null,"title":"Anticoagulant rodenticide poisoning in animals","url":"https://www.merckvetmanual.com/toxicology/rodenticide-poisoning/anticoagulant-rodenticide-poisoning-in-animals"},
+  "acetaminophen": {"organization":"Merck Veterinary Manual","year":2024,"title":"Toxicoses from human analgesics in animals","url":"https://www.merckvetmanual.com/toxicology/toxicoses-from-human-analgesics/toxicoses-from-human-analgesics-in-animals"},
+  "dog-dka": {"organization":"AAHA","year":2026,"title":"Diabetes management guidelines · Diabetic ketoacidosis in dogs","url":"https://www.aaha.org/resources/2026-aaha-diabetes-management-guidelines-for-dogs/section-3-diabetic-ketoacidosis-in-dogs/"},
+  "cat-dka": {"organization":"AAHA","year":2026,"title":"Diabetes management guidelines · Diabetic ketoacidosis in cats","url":"https://www.aaha.org/resources/2026-aaha-diabetes-management-guidelines-for-cats/section-12-diabetic-ketoacidosis-in-cats/"}
+}
