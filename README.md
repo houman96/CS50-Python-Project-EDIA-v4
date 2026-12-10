@@ -15,10 +15,6 @@ The original emergency data and source links are included. Formulary guidance al
 
 Open a **Monograph** result for the 11th-edition BSAVA dosing, contraindications and interactions. Dose blocks retain the source's species headings and dosing qualifiers. Each block gives the printed page or page range for that section. These are edition-specific extracts. The source pages and newer clinical or product guidance remain important for clinical decisions.
 
-## Open personal notes on the site
-
-Open [Personal formulary notes](https://houman96.github.io/CS50-Python-Project-EDIA-v4/#personal-notes) and choose your EDIA v4 personal HTML file for additional extracted sections, such as uses and adverse reactions. The site reads the file as text in browser memory. Use **Clear personal notes** to remove the notes from the current page.
-
 ## Files and builds
 
 `entries.tsv` is the original emergency dataset. `bsava-selected.tsv` adds the condition-specific book entries. `formulary-catalog.json` holds the species-specific catalog facts and printed page ranges. `bsava-clinical-sections.json` contains the BSAVA dosing, contraindications, and interactions with section-level printed page numbers. `formulary-guidance.json` holds summaries of the guidance and appendices. `sources.json` lists the original emergency sources.
