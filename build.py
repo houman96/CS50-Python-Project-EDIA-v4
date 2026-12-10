@@ -115,12 +115,31 @@ def load_catalog(path):
     return catalog
 
 
+def load_book_sections(path, catalog):
+    sections = json.loads(path.read_text(encoding="utf-8"))
+    monographs = {entry["noteKey"]: entry for entry in catalog}
+    for key, entry in sections.items():
+        monograph = monographs.get(key)
+        if not monograph:
+            raise ValueError(f"Unknown monograph in BSAVA sections: {key}")
+        for item in entry["doses"] + entry["cautions"]:
+            if not (monograph["page"] <= item["firstPage"] <= item["lastPage"] <= monograph["end"]):
+                raise ValueError(f"BSAVA section page is outside its monograph: {key}")
+            if not item["text"].strip():
+                raise ValueError(f"Empty BSAVA section: {key}")
+        for block in entry["doses"]:
+            if not set(block["species"]) <= SPECIES:
+                raise ValueError(f"Invalid species in BSAVA dosing: {key}")
+    return sections
+
+
 def build(destination, private_notes_path=None):
     date.fromisoformat(COMPILED_ON)
     sources = load_sources(ROOT / "sources.json")
     entries = load_entries(ROOT / "entries.tsv", sources)
     entries = add_book_topics(entries)
     catalog = load_catalog(ROOT / "formulary-catalog.json")
+    book_sections = load_book_sections(ROOT / "bsava-clinical-sections.json", catalog)
     sources["bsava"] = BOOK_SOURCE
     guidance = json.loads((ROOT / "formulary-guidance.json").read_text(encoding="utf-8"))
     private_notes = None
@@ -135,6 +154,7 @@ def build(destination, private_notes_path=None):
         "entries": entries + catalog,
         "sources": sources,
         "guidance": guidance,
+        "bookSections": book_sections,
         "privateNotes": private_notes,
         "monographCount": len({entry["noteKey"] for entry in catalog}),
         "compiledOn": COMPILED_ON,
@@ -144,6 +164,7 @@ def build(destination, private_notes_path=None):
     destination.write_text(template.replace(MARKER, data), encoding="utf-8")
     dose_count = sum(bool(entry["dose"]) for entry in entries)
     print(f"Built {len(entries)} condition references ({dose_count} dose summaries) and {len(catalog)} species catalog records.")
+    print(f"Included page-located BSAVA dosing for {sum(bool(entry['doses']) for entry in book_sections.values())} monographs.")
 
 
 if __name__ == "__main__":

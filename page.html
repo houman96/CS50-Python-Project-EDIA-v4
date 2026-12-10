@@ -94,10 +94,11 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 .metadata div { display:flex; flex-wrap:wrap; gap:.23rem .55rem; }
 .metadata dt { font-weight:720; }
 .metadata dd { margin:0; color:var(--sub); }
-.extract { margin:.9rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; }
-.extract summary { display:list-item; padding:.15rem; min-height:0; font-weight:680; }
-.extract dt { margin-top:.75rem; font-weight:710; }
-.extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+.extract,.book-extract { margin:.9rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; }
+.extract summary,.book-extract summary { display:list-item; padding:.15rem; min-height:0; font-weight:680; }
+.extract dt,.book-extract dt { margin-top:.75rem; font-weight:710; }
+.extract dd,.book-extract dd { margin:.18rem 0 .45rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+.book-page { display:block; margin-top:.27rem; color:var(--sub); font-size:.84rem; }
 .paging { margin-top:.72rem; }
 .filter-note { margin-top:.55rem; color:var(--sub); font-size:.88rem; }
 .notes-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.53rem; }
@@ -139,7 +140,7 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
     </dl>
   </section>
   <aside class="notice" aria-label="Use and review status">
-    <span aria-hidden="true">i</span><p><strong>Educational prototype.</strong> Check the full species-specific guidance, current product label, and approved clinical protocol before use. The BSAVA entries cite the 2023 edition and await veterinary review.</p>
+    <span aria-hidden="true">i</span><p><strong>Educational prototype.</strong> The book extracts come from the BSAVA 11th edition (2023). Check the full species-specific entry, current product label, and approved clinical protocol before use. <a href="https://www.bsava.com/formulary/">Current BSAVA edition</a></p>
   </aside>
   <section class="lookup" id="lookup" aria-labelledby="lookup-title">
     <h2 class="lookup-title" id="lookup-title">Medication lookup</h2>
@@ -159,7 +160,7 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
   </section>
   <details class="source-panel" id="personal-notes" hidden>
     <summary>Open personal formulary notes</summary>
-    <p>Choose the EDIA v4 personal HTML file to show its dosing, contraindications, and interactions in this lookup. The file stays in this browser.</p>
+    <p>Choose the EDIA v4 personal HTML file to see additional monograph sections, such as uses and adverse reactions. The file stays in this browser.</p>
     <div class="notes-controls">
       <input id="notes-file" type="file" accept=".html,text/html" aria-label="EDIA v4 personal HTML file">
       <button id="clear-notes" type="button" class="secondary" hidden>Clear personal notes</button>
@@ -210,7 +211,7 @@ select:disabled { color:#65756b; opacity:1; background:#f2f5f2; }
 <script type="application/json" id="entry-data">@@EDIA_DATA@@</script>
 <script>
 'use strict';
-const { entries, sources, guidance, privateNotes, compiledOn, monographCount } = JSON.parse(document.querySelector('#entry-data').textContent);
+const { entries, sources, guidance, bookSections, privateNotes, compiledOn, monographCount } = JSON.parse(document.querySelector('#entry-data').textContent);
 const collator = new Intl.Collator('en');
 const aliases = new Map([
   ['N-acetylcysteine', 'Acetylcysteine'],
@@ -349,6 +350,39 @@ function appendPrivateNotes(container, notes, selectedSpecies) {
   container.append(disclosure);
 }
 
+function addBookDefinition(list, title, section) {
+  const term = document.createElement('dt');
+  const body = document.createElement('dd');
+  const locator = document.createElement('small');
+  term.textContent = title;
+  body.textContent = section.text.replace(/ [•■] /g, '\n• ');
+  locator.className = 'book-page';
+  const pages = section.firstPage === section.lastPage ? `p. ${section.firstPage}`
+    : `pp. ${section.firstPage}–${section.lastPage}`;
+  locator.textContent = `BSAVA 11th edition, ${pages}`;
+  body.append(locator);
+  list.append(term, body);
+}
+
+function appendBookSections(container, section, selectedSpecies, opened) {
+  const disclosure = document.createElement('details');
+  disclosure.className = 'book-extract';
+  disclosure.open = opened;
+  const summary = document.createElement('summary');
+  summary.textContent = 'BSAVA dosing, contraindications and interactions';
+  const context = document.createElement('p');
+  context.className = 'source-section';
+  context.textContent = 'BSAVA Small Animal Formulary, 11th edition, Part A. Text © BSAVA 2023. This monograph may cover several indications. Use the printed page to verify the formulation, species, and regimen.';
+  const list = document.createElement('dl');
+  const blocks = section.doses.filter(block => !block.species.length || block.species.includes(selectedSpecies));
+  for (const block of blocks) {
+    addBookDefinition(list, block.heading ? `Dosing · ${block.heading}` : 'Dosing · General notes', block);
+  }
+  for (const caution of section.cautions) addBookDefinition(list, caution.title, caution);
+  disclosure.append(summary, context, list);
+  container.append(disclosure);
+}
+
 function addEntryNotes(container, key, selectedSpecies) {
   const previous = container.querySelector(':scope > .extract');
   if (previous) previous.remove();
@@ -450,8 +484,10 @@ function renderEntry(entry) {
   fragment.querySelector('.source-section').textContent = entry.section;
   const noteKey = entry.noteKey || catalogByDrug.get(entry.species + '|' + drugName(entry));
   if (noteKey) {
+    const body = fragment.querySelector('.entry-body');
     fragment.querySelector('.entry').dataset.noteKey = noteKey;
-    addEntryNotes(fragment.querySelector('.entry-body'), noteKey, entry.species);
+    if (bookSections[noteKey]) appendBookSections(body, bookSections[noteKey], entry.species, Boolean(entry.groups));
+    addEntryNotes(body, noteKey, entry.species);
   }
   return fragment;
 }
