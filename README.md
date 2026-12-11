@@ -1,6 +1,6 @@
 # EDIA Veterinary v4
 
-[Open EDIA Veterinary v4](https://houman96.github.io/CS50-Python-Project-EDIA-v4/). Choose **Dog** or **Cat**, then filter by **Drug**, **Condition**, or both. Switching species resets both filters and closes open results.
+[Open EDIA Veterinary v4](https://houman96.github.io/CS50-Python-Project-EDIA-v4/). Choose **Dog** or **Cat**, then type a drug name, a condition, or both. Results update as you type. Switching species clears both search fields and closes open results.
 
 ## BSAVA formulary expansion
 
